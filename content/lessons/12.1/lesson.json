@@ -1,0 +1,1022 @@
+{
+  "id": "12.1",
+  "topics": "Interactive inference, asynchronous agents, training, embedding jobs, batch evaluations, arrival patterns",
+  "question": "Which work needs a fast first response, and which needs a predictable completion time?",
+  "subject": "AI workloads and performance",
+  "steps": [
+    [
+      "Interactive client",
+      "Developer question"
+    ],
+    [
+      "Agent runtime",
+      "Background task"
+    ],
+    [
+      "Batch scheduler",
+      "Documents and test cases"
+    ],
+    [
+      "Training service",
+      "Training examples"
+    ]
+  ],
+  "answer": "Optimize interactive work for useful response time, background work for task completion, batch work for deadlines and training for progress toward a quality target.",
+  "sources": [
+    [
+      "MLCommons · Inference workload scenarios",
+      "https://github.com/mlcommons/inference_policies/blob/master/inference_rules.adoc"
+    ],
+    [
+      "NVIDIA · GPU performance and workload characteristics",
+      "https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html"
+    ],
+    [
+      "Google SRE · Handling overload",
+      "https://sre.google/sre-book/handling-overload/"
+    ]
+  ],
+  "nav": [
+    [
+      0.0,
+      0,
+      "Case · AI workloads and performance",
+      [
+        [
+          435,
+          278,
+          1030,
+          302,
+          18,
+          "Try the design exercise"
+        ]
+      ]
+    ],
+    [
+      18.01,
+      1,
+      "Follow one case from the first input to the outcome",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ]
+      ]
+    ],
+    [
+      35.035,
+      1,
+      "Identify the next responsibility",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ]
+      ]
+    ],
+    [
+      52.06,
+      1,
+      "Trace the four responsibilities",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      74.76,
+      2,
+      "Decide what the design must support",
+      []
+    ],
+    [
+      90.015,
+      3,
+      "Separate the result from the conditions for accepting it",
+      []
+    ],
+    [
+      107.775,
+      3,
+      "Identify conditions for the expected path",
+      []
+    ],
+    [
+      124.98,
+      3,
+      "Test the condition on both paths",
+      [
+        [
+          847,
+          509,
+          675,
+          198,
+          12,
+          "Inspect recovery"
+        ]
+      ]
+    ],
+    [
+      145.515,
+      4,
+      "A · Time the first useful line",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Time the first useful line"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Link calls to the migration"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve time for scoring"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Measure progress per cycle"
+        ]
+      ]
+    ],
+    [
+      157.945,
+      5,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Interactive client"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Agent runtime"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      168.99,
+      5,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      180.035,
+      5,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      191.632,
+      5,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      203.229,
+      5,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      213.17,
+      6,
+      "A · Link calls to the migration",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Time the first useful line"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Link calls to the migration"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve time for scoring"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Measure progress per cycle"
+        ]
+      ]
+    ],
+    [
+      229.08,
+      7,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Interactive client"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Agent runtime"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      239.37,
+      7,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      249.66,
+      7,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      260.464,
+      7,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      271.269,
+      7,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      280.53,
+      8,
+      "A · Reserve time for scoring",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Time the first useful line"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Link calls to the migration"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve time for scoring"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Measure progress per cycle"
+        ]
+      ]
+    ],
+    [
+      295.585,
+      9,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Interactive client"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Agent runtime"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      306.37,
+      9,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      317.155,
+      9,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      328.479,
+      9,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      339.803,
+      9,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      349.51,
+      10,
+      "A · Measure progress per cycle",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Time the first useful line"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Link calls to the migration"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve time for scoring"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Measure progress per cycle"
+        ]
+      ]
+    ],
+    [
+      365.895,
+      11,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Interactive client"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Agent runtime"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      375.859,
+      11,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      385.823,
+      11,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      396.285,
+      11,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      406.747,
+      11,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      415.715,
+      12,
+      "Locate the failure before choosing a recovery action",
+      []
+    ],
+    [
+      429.295,
+      13,
+      "Check the precondition before repeating work",
+      [
+        [
+          847,
+          509,
+          675,
+          198,
+          12,
+          "Inspect recovery"
+        ]
+      ]
+    ],
+    [
+      447.175,
+      13,
+      "Where could the visible symptom have started?",
+      []
+    ],
+    [
+      467.29,
+      13,
+      "Recovery · follow the evidence back to its owner",
+      []
+    ],
+    [
+      485.17,
+      14,
+      "Choose an example and a counterexample",
+      []
+    ],
+    [
+      498.075,
+      15,
+      "Compare observations from both cases",
+      []
+    ],
+    [
+      514.449,
+      15,
+      "Interpret the result before deciding",
+      []
+    ],
+    [
+      531.336,
+      15,
+      "Evidence · explain your decision",
+      []
+    ],
+    [
+      549.245,
+      16,
+      "Implementation · Migration M9 · call 27 · attempt 2",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Interactive client"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Agent runtime"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Batch scheduler"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Training service"
+        ]
+      ]
+    ],
+    [
+      574.275,
+      16,
+      "Implementation · Migration M9 · call 27 · attempt 2",
+      []
+    ],
+    [
+      602.757,
+      16,
+      "Implementation · Migration M9 · call 27 · attempt 2",
+      []
+    ],
+    [
+      635.555,
+      17,
+      "Compare designs · Independent developer arrivals, dependent calls",
+      []
+    ],
+    [
+      662.312,
+      17,
+      "Compare designs · Independent developer arrivals, dependent calls",
+      []
+    ],
+    [
+      692.759,
+      17,
+      "Compare designs · Independent developer arrivals, dependent calls",
+      []
+    ],
+    [
+      727.82,
+      18,
+      "Reconsider the constraints · Half the model time, twice the calls per minute",
+      []
+    ],
+    [
+      753.588,
+      18,
+      "Reconsider the constraints · Half the model time, twice the calls per minute",
+      []
+    ],
+    [
+      782.91,
+      18,
+      "Reconsider the constraints · Half the model time, twice the calls per minute",
+      []
+    ],
+    [
+      816.675,
+      19,
+      "Defend your decision · Count validated migrations and ordinary build waits",
+      []
+    ],
+    [
+      845.072,
+      19,
+      "Defend your decision · Count validated migrations and ordinary build waits",
+      []
+    ],
+    [
+      877.385,
+      19,
+      "Defend your decision · Count validated migrations and ordinary build waits",
+      []
+    ]
+  ],
+  "duration": 914.595,
+  "links": [
+    [
+      "service",
+      "Time the first useful line",
+      "900 ms to display"
+    ],
+    [
+      "service",
+      "Link calls to the migration",
+      "60 calls in one hour"
+    ],
+    [
+      "service",
+      "Reserve time for scoring",
+      "40 cases per second required"
+    ],
+    [
+      "service",
+      "Measure progress per cycle",
+      "100 steps and a 20-second save"
+    ],
+    [
+      "Can the batch finish before reporting?",
+      "Lend capacity in short batches",
+      "Defer low-priority indexing"
+    ],
+    [
+      "Indexing delays editor work",
+      "Oldest batch and interactive wait",
+      "Reclaim borrowed workers"
+    ],
+    [
+      "Even arrivals at 10 per second",
+      "Send 600 requests together",
+      "First useful line and missed deadlines"
+    ]
+  ],
+  "experiment": {
+    "title": "Which workload misses its deadline?",
+    "setup": "One worker provides 60 seconds of compute each minute. Editor questions take half a second each. Migration agents need 12 seconds in total. The nightly batch needs 20 seconds and training needs 10. Vary the editor demand and predict which jobs fit when the scheduler serves these workloads in that order.",
+    "values": [
+      12,
+      36,
+      40,
+      56,
+      80,
+      100
+    ],
+    "initial": 1,
+    "label": "Editor questions per minute",
+    "result": [
+      [
+        "12 questions use 6 s of compute",
+        "12 of 12 s allocated to migrations",
+        "Batch meets its 20 s requirement",
+        "Training completes its 10 s of work"
+      ],
+      [
+        "36 questions use 18 s of compute",
+        "12 of 12 s allocated to migrations",
+        "Batch meets its 20 s requirement",
+        "Training completes its 10 s of work"
+      ],
+      [
+        "40 questions use 20 s of compute",
+        "12 of 12 s allocated to migrations",
+        "Batch meets its 20 s requirement",
+        "Training receives 8 of 10 s this minute"
+      ],
+      [
+        "56 questions use 28 s of compute",
+        "12 of 12 s allocated to migrations",
+        "Batch meets its 20 s requirement",
+        "Training receives 0 of 10 s this minute"
+      ],
+      [
+        "80 questions use 40 s of compute",
+        "12 of 12 s allocated to migrations",
+        "Batch falls short by 12 s",
+        "Training receives 0 of 10 s this minute"
+      ],
+      [
+        "100 questions use 50 s of compute",
+        "10 of 12 s allocated to migrations",
+        "Batch falls short by 20 s",
+        "Training receives 0 of 10 s this minute"
+      ]
+    ],
+    "explain": "All four allocations fit through 36 questions a minute. Above that, the scheduler defers training first. At 56 questions, the batch just fits. This simplified allocation ignores queue timing. A burst can delay a developer even in a minute with spare capacity.",
+    "signature": "fbf2bdd6f671dccbd22c2232a4d7d7efe292e950a3c40778bd4cf45174b8a5d6"
+  },
+  "descriptions": [
+    "One migration can produce 60 model calls",
+    "One migration can produce 60 model calls",
+    "600 arrivals per minute or 600 at once?",
+    "600 arrivals per minute or 600 at once?",
+    "First useful output at 900 milliseconds",
+    "First useful output at 900 milliseconds",
+    "60 calls × 2 seconds = 120 call seconds",
+    "60 calls × 2 seconds = 120 call seconds",
+    "180,000 items in 90 minutes",
+    "180,000 items in 90 minutes",
+    "Checkpoint every 100 steps, 20 seconds per save",
+    "Checkpoint every 100 steps, 20 seconds per save",
+    "8 workers, 2 reserved for interactive demand",
+    "8 workers, 2 reserved for interactive demand",
+    "Compare a shared queue with a reservation",
+    "Compare a shared queue with a reservation",
+    "Migration M9 · call 27 · attempt 2",
+    "Independent developer arrivals, dependent calls",
+    "Half the model time, twice the calls per minute",
+    "Count validated migrations and ordinary build waits"
+  ],
+  "starts": [
+    0.0,
+    18.01,
+    74.76,
+    90.015,
+    145.515,
+    157.945,
+    213.17,
+    229.08,
+    280.53,
+    295.585,
+    349.51,
+    365.895,
+    415.715,
+    429.295,
+    485.17,
+    498.075,
+    549.245,
+    635.555,
+    727.82,
+    816.675
+  ],
+  "format": "architecture",
+  "media": "media/12.1.mp4"
+}

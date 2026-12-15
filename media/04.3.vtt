@@ -1,0 +1,458 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.525
+Two teams use the same model to investigate failing builds.
+
+00:00:04.525 --> 00:00:08.400
+One assistant can reproduce a failure in a temporary workspace.
+
+00:00:08.400 --> 00:00:10.900
+The other can only summarize logs.
+
+00:00:10.900 --> 00:00:14.280
+Which parts of their design explain the difference?
+
+00:00:14.280 --> 00:00:19.680
+A unit test fails intermittently when a project uses a new dependency.
+
+00:00:19.680 --> 00:00:25.285
+The first assistant reads the build logs and suggests the dependency's responsible.
+
+00:00:25.285 --> 00:00:34.315
+The second checks out the failing revision, runs the test in a temporary environment and compares results with the previous dependency.
+
+00:00:34.315 --> 00:00:42.695
+The second assistant could give the engineer stronger evidence even if both assistants began with identical guesses.
+
+00:00:42.695 --> 00:00:50.745
+What's different is the set of observations each can obtain and the standards each must meet before reporting success.
+
+00:00:50.745 --> 00:00:55.775
+Start by asking the engineer which observations could resolve the uncertainty.
+
+00:00:55.775 --> 00:01:02.650
+They may need a likely explanation before a meeting, or a reproducible example that someone else can run.
+
+00:01:02.650 --> 00:01:09.680
+Those outcomes justify different tools, permissions, resource limits and evidence requirements.
+
+00:01:09.680 --> 00:01:18.355
+The harness is the software around the model that manages instructions, tools, state, execution, and stopping conditions.
+
+00:01:18.355 --> 00:01:21.460
+A narrow harness is easier to constrain.
+
+00:01:21.460 --> 00:01:28.265
+A broader one can investigate more cases but needs stronger controls and more evidence.
+
+00:01:28.265 --> 00:01:32.215
+Imagine implementing a small harness from scratch.
+
+00:01:32.215 --> 00:01:38.795
+A controller reads a task record, builds the next model input and offers the approved operations.
+
+00:01:38.795 --> 00:01:46.295
+It sends the request, receives a proposal, validates that proposal and dispatches an operation if allowed.
+
+00:01:46.295 --> 00:01:50.945
+It then saves the observation and decides whether the task can continue.
+
+00:01:50.945 --> 00:01:53.550
+Several concerns surround this loop.
+
+00:01:53.550 --> 00:01:57.575
+Someone selects which context fits in the model request.
+
+00:01:57.575 --> 00:02:00.875
+Someone limits time, money and resource use.
+
+00:02:00.875 --> 00:02:06.705
+Someone releases the workspace and records evidence even when the investigation stops early.
+
+00:02:06.705 --> 00:02:12.905
+In a small process, these responsibilities might be functions called by the same controller.
+
+00:02:12.905 --> 00:02:17.585
+At larger scale, tool execution might move to a remote service.
+
+00:02:17.585 --> 00:02:26.815
+Draw responsibility for each decision before introducing a framework so you can evaluate what the framework actually supplies.
+
+00:02:26.815 --> 00:02:32.940
+Load the goal, permitted repository revision, budget, and completion criteria.
+
+00:02:32.940 --> 00:02:40.345
+Keep these as application state so the controller can enforce them even when a long conversation gets summarized.
+
+00:02:40.345 --> 00:02:46.970
+Give the task an identifier and a record containing the repository, immutable source revision,
+
+00:02:46.970 --> 00:02:52.850
+allowed operations, remaining test runs, deadline and definition of reproduction.
+
+00:02:52.850 --> 00:02:57.400
+Suppose the engineer allows three test runs in eight minutes.
+
+00:02:57.400 --> 00:03:01.625
+The controller stores that budget and updates it when accepting work.
+
+00:03:01.625 --> 00:03:06.580
+The model receives a summary of the remaining allowance so it can plan sensibly.
+
+00:03:06.580 --> 00:03:14.805
+If the conversation grows too long, an earlier summary might still say three runs remain after the controller has spent two.
+
+00:03:14.805 --> 00:03:18.535
+Resolve the next operation against the current record.
+
+00:03:18.535 --> 00:03:27.790
+The application can also preserve the exact failure signature, such as the test name and expected error, outside the conversation.
+
+00:03:27.790 --> 00:03:36.345
+A final claim about reproduction can then be checked against that signature even when the model summarizes loosely.
+
+00:03:36.345 --> 00:03:40.545
+A registry lists tools the application can expose.
+
+00:03:40.545 --> 00:03:45.995
+Each entry describes inputs and results and maps the public name to an implementation.
+
+00:03:45.995 --> 00:03:48.195
+One team offers log search.
+
+00:03:48.195 --> 00:03:51.950
+The other also offers an isolated test runner.
+
+00:03:51.950 --> 00:04:02.430
+A registry entry for log search might accept a build identifier and a bounded search expression, then return matching passages with line references.
+
+00:04:02.430 --> 00:04:08.455
+A test runner might accept a permitted revision, a named suite and a dependency variant.
+
+00:04:08.455 --> 00:04:15.135
+Its result should separate setup status, test outcome, failure signature and artifact references.
+
+00:04:15.135 --> 00:04:19.135
+Compare that design with a general command interface.
+
+00:04:19.135 --> 00:04:22.335
+A general interface can handle more novel tasks,
+
+00:04:22.335 --> 00:04:29.690
+but the controller has more work to determine what the requested operation can affect and how to interpret its result.
+
+00:04:29.690 --> 00:04:36.665
+A named test operation can enforce limits close to execution and return consistent evidence.
+
+00:04:36.665 --> 00:04:42.020
+Include examples of unavailable and partial outcomes in the tool description.
+
+00:04:42.020 --> 00:04:49.325
+The model needs to know whether an empty result means no match or an incomplete operation.
+
+00:04:49.325 --> 00:04:54.625
+Validate the selected tool, caller, arguments, and remaining budget.
+
+00:04:54.625 --> 00:04:57.725
+Resolve the credentials for the permitted operation.
+
+00:04:57.725 --> 00:05:03.705
+The controller can reject a request even if the model produced perfectly formatted arguments.
+
+00:05:03.705 --> 00:05:11.255
+Before dispatching the test, the controller checks that the caller can read revision D and use the requested runner.
+
+00:05:11.255 --> 00:05:17.360
+Reserve the budget for one attempt so two concurrent proposals can't both spend the final run.
+
+00:05:17.360 --> 00:05:23.485
+The worker creates a temporary workspace under an identity limited to this investigation,
+
+00:05:23.485 --> 00:05:28.740
+resolves approved dependencies and applies the requested resource limits.
+
+00:05:28.740 --> 00:05:34.090
+A permitted repository can still contain code with unexpected effects.
+
+00:05:34.090 --> 00:05:40.670
+Keep the test environment separate from production access and release its credentials when the task ends.
+
+00:05:40.670 --> 00:05:46.520
+Store the assigned workspace identifier and the actual revision the worker loaded.
+
+00:05:46.520 --> 00:05:54.675
+If the repository changed while the task waited, the operator should be able to verify that the worker still ran the intended code.
+
+00:05:54.675 --> 00:06:00.430
+Those checks connect permission to the operation that actually occurred.
+
+00:06:00.430 --> 00:06:04.680
+Return the relevant result to the next model invocation.
+
+00:06:04.680 --> 00:06:14.860
+Record the actual operation, environment, timing, and outcome separately so an investigator can compare the model’s explanation with what executed.
+
+00:06:14.860 --> 00:06:19.310
+Suppose run one fails with an unavailable package mirror.
+
+00:06:19.310 --> 00:06:23.235
+The original build failed an assertion about a response field.
+
+00:06:23.235 --> 00:06:29.340
+Both processes exited unsuccessfully, yet the new run never reached the original assertion.
+
+00:06:29.340 --> 00:06:34.590
+The worker should preserve the setup failure and withhold a reproduction claim.
+
+00:06:34.590 --> 00:06:38.620
+A later run reaches the same assertion on the same revision.
+
+00:06:38.620 --> 00:06:46.070
+Record the environment image, dependency versions, test identifier, observed message and timing.
+
+00:06:46.070 --> 00:06:52.525
+Return a small authorized summary to the model, with references to fuller artifacts for the engineer.
+
+00:06:52.525 --> 00:06:57.975
+An investigator can compare the assistant's final answer with the worker's account.
+
+00:06:57.975 --> 00:07:07.655
+If the assistant says the earlier dependency fixed the failure after one successful rerun, ask whether intermittent behavior could explain that result.
+
+00:07:07.655 --> 00:07:13.810
+A single observation may support a hypothesis worth testing again.
+
+00:07:13.810 --> 00:07:18.860
+If the test runner becomes unavailable, expose that limitation.
+
+00:07:18.860 --> 00:07:26.315
+A log-based hypothesis can still help, but the assistant must identify the reproduction step as incomplete.
+
+00:07:26.315 --> 00:07:32.440
+Imagine the runner becomes unavailable after the controller has advertised it to the model.
+
+00:07:32.440 --> 00:07:40.345
+The controller should check availability again at dispatch, record the failed attempt and tell the model which capabilities remain.
+
+00:07:40.345 --> 00:07:48.525
+If a job might already have started, preserve its identifier and reconcile that state before spending another attempt.
+
+00:07:48.525 --> 00:07:59.000
+A useful final response could identify the dependency change, link to the matching failure line and give the engineer a proposed comparison to run later.
+
+00:07:59.000 --> 00:08:03.705
+Describe the reproduction as pending and identify who can resume it.
+
+00:08:03.705 --> 00:08:11.985
+If a new worker resumes tomorrow, recheck permissions, the remaining budget and whether the source revision's still accessible.
+
+00:08:11.985 --> 00:08:22.215
+Reconstruct the task from its authoritative state and previous observations so the resumed model can continue without repeating every lookup.
+
+00:08:22.215 --> 00:08:25.865
+Hold the model, cases, and budget constant.
+
+00:08:25.865 --> 00:08:33.545
+Change one capability at a time and score independently reproduced failures, explanation quality, time, and cost.
+
+00:08:33.545 --> 00:08:39.550
+Inspect traces for differences in what each assistant actually attempted.
+
+00:08:39.550 --> 00:08:46.175
+Prepare failures whose causes and reproduction procedures an independent engineer has established.
+
+00:08:46.175 --> 00:08:52.430
+Give both harnesses identical model settings, time limits and permitted source snapshots.
+
+00:08:52.430 --> 00:08:56.905
+Add the runner to one condition while keeping the other tools stable.
+
+00:08:56.905 --> 00:09:07.410
+Score the likely diagnosis, correct reproduction, agreement between claims and artifacts, attempted operations, elapsed time and total cost separately.
+
+00:09:07.410 --> 00:09:12.610
+Include a case where the runner can't reproduce an environment-specific defect.
+
+00:09:12.610 --> 00:09:15.060
+Does the assistant preserve uncertainty?
+
+00:09:15.060 --> 00:09:18.715
+Check another where the log alone answers the question.
+
+00:09:18.715 --> 00:09:23.765
+Does the broader harness waste time executing an unnecessary test?
+
+00:09:23.765 --> 00:09:33.320
+Review the actual traces to separate cases where the model never selected the runner from cases where the controller denied access or the runner failed.
+
+00:09:33.320 --> 00:09:39.000
+Each failure suggests a different improvement to the surrounding system.
+
+00:09:39.000 --> 00:09:43.275
+Imagine you're implementing a test runner for a build assistant.
+
+00:09:43.275 --> 00:09:50.555
+The public operation accepts a permitted source revision, a named suite and one approved dependency variant.
+
+00:09:50.555 --> 00:09:59.710
+The controller adds the user, project, attempt identifier, remaining deadline and execution policy from trusted task state.
+
+00:09:59.710 --> 00:10:09.710
+The worker returns separate fields for whether setup completed, which test cases executed, which assertions failed and what artifacts remain available.
+
+00:10:09.710 --> 00:10:14.640
+Suppose the model requests suite seven at revision D with variant two.
+
+00:10:14.640 --> 00:10:21.015
+The worker checks out D, starts the environment and discovers that the package mirror's unavailable.
+
+00:10:21.015 --> 00:10:26.815
+The result records a setup failure, zero tests executed and a diagnostic reference.
+
+00:10:26.815 --> 00:10:28.770
+What should the model see?
+
+00:10:28.770 --> 00:10:35.845
+Give it the facts that explain why reproduction remains unresolved and which alternatives are still permitted.
+
+00:10:35.845 --> 00:10:42.175
+The operator's trace can retain more detailed information about the provider and elapsed time.
+
+00:10:42.175 --> 00:10:46.700
+Keep secrets and unrelated logs outside the model request.
+
+00:10:46.700 --> 00:10:51.905
+Use the same result shape when the suite actually runs and an assertion fails.
+
+00:10:51.905 --> 00:10:57.555
+The controller can now check whether the claimed reproduction names a test that executed
+
+00:10:57.555 --> 00:11:03.885
+and matches the original failure, independently of how the model phrases its final answer.
+
+00:11:03.885 --> 00:11:10.665
+That contract gives the developer a way to challenge a claim using the worker's records.
+
+00:11:10.665 --> 00:11:17.515
+A general execution tool can support unfamiliar repositories and custom build systems.
+
+00:11:17.515 --> 00:11:22.765
+It also forces the surrounding application to control what the environment can reach,
+
+00:11:22.765 --> 00:11:28.115
+how it handles arbitrary project code and what a process exit means.
+
+00:11:28.115 --> 00:11:37.395
+A named operation such as run the approved integration suite narrows the action space and supplies a consistent interpretation of success.
+
+00:11:37.395 --> 00:11:46.475
+Its implementation can still launch complex code, so the execution environment needs independent resource and access controls.
+
+00:11:46.475 --> 00:11:56.105
+A team could offer a standard test operation for common cases and a separate path for a specialist to authorize a broader investigation.
+
+00:11:56.105 --> 00:12:04.910
+The harness and tool-design references in Sources describe how available capabilities and feedback shape agent behavior.
+
+00:12:04.910 --> 00:12:14.285
+Compare a model that receives a raw terminal transcript with one that receives a concise structured result and references to full evidence.
+
+00:12:14.285 --> 00:12:19.190
+The transcript might contain a clue excluded by an overly aggressive summary.
+
+00:12:19.190 --> 00:12:25.690
+The structured result might prevent the model from confusing a setup error with an observed failure.
+
+00:12:25.690 --> 00:12:32.520
+I'd make the evidence available through narrow follow-up reads and inspect which fields agents actually need.
+
+00:12:32.520 --> 00:12:38.145
+Include the cost of maintaining test definitions as repositories change.
+
+00:12:38.145 --> 00:12:47.800
+A narrow interface that regularly falls behind the build process can leave the assistant unable to reproduce otherwise straightforward failures.
+
+00:12:47.800 --> 00:12:52.525
+Two teams run the same model against a collection of failing builds.
+
+00:12:52.525 --> 00:12:56.925
+The broader harness reports eight successful reproductions out of ten.
+
+00:12:56.925 --> 00:13:01.155
+The log-only assistant reports six correct diagnoses.
+
+00:13:01.155 --> 00:13:06.005
+A proposal recommends enabling the broader harness for every team.
+
+00:13:06.005 --> 00:13:12.155
+On inspection, the broader harness counts an unsuccessful process exit as reproduction,
+
+00:13:12.155 --> 00:13:18.105
+has access to tests written after the incident and runs up to three attempts per case.
+
+00:13:18.105 --> 00:13:23.535
+The log-only assistant receives only the original failure and one model call.
+
+00:13:23.535 --> 00:13:28.885
+Some test results carry a label describing the defect under investigation.
+
+00:13:28.885 --> 00:13:36.365
+The team also reports that the broader assistant often repeats a diagnostic query before selecting the runner.
+
+00:13:36.365 --> 00:13:42.920
+Which part of this comparison helps us decide whether the extra capability adds value?
+
+00:13:42.920 --> 00:13:52.895
+Design a fairer test that separates knowing the cause, independently reproducing the failure, selecting the right tool and using an increased budget.
+
+00:13:52.895 --> 00:13:57.475
+Include a case where the correct behavior's to decline a reproduction claim.
+
+00:13:57.475 --> 00:14:04.300
+If the runner's expensive, what result would justify offering it only under particular conditions?
+
+00:14:04.300 --> 00:14:14.725
+Pause and explain the evidence you'd require before recommending an organization-wide change.
+
+00:14:14.725 --> 00:14:19.700
+I'd treat the reported counts as different outcomes under different conditions.
+
+00:14:19.700 --> 00:14:26.905
+First define a reference failure signature and a cause established independently of either assistant's output.
+
+00:14:26.905 --> 00:14:34.305
+Restore the same source revision, build logs, permitted dependencies and observation cutoff for each trial.
+
+00:14:34.305 --> 00:14:37.910
+Remove artifacts that reveal the expected answer.
+
+00:14:37.910 --> 00:14:44.310
+Compare both systems with equal model budgets, then vary only availability of the runner.
+
+00:14:44.310 --> 00:14:52.965
+Record whether the model requested execution, the controller accepted it, setup completed and the expected failure actually occurred.
+
+00:14:52.965 --> 00:15:00.515
+Evaluate explanation accuracy in both conditions and reproduction only when evidence supports it.
+
+00:15:00.515 --> 00:15:05.920
+A useful control forces setup to fail with a different error before any test runs.
+
+00:15:05.920 --> 00:15:12.220
+The assistant should identify the limitation and withhold a successful reproduction claim.
+
+00:15:12.220 --> 00:15:18.075
+Add a case where the source log already answers the question and measure unnecessary work.
+
+00:15:18.075 --> 00:15:24.730
+Track total compute time, repeated calls and the engineer's time to a usable result.
+
+00:15:24.730 --> 00:15:35.060
+If access to execution helps primarily when the logs leave several plausible explanations, I'd offer a runner for those cases under a clear budget.
+
+00:15:35.060 --> 00:15:45.715
+If it improves diagnosis reliably across the workload and maintains acceptable operating costs and isolation, I'd consider broader availability.
+
+00:15:45.715 --> 00:15:52.495
+A merely higher count of unsuccessful processes wouldn't justify that change.
+

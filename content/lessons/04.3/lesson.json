@@ -1,0 +1,1011 @@
+{
+  "id": "04.3",
+  "topics": "Instructions, tool registry, credentials, state, policy checks, execution environment, instrumentation",
+  "question": "What can two systems using the same model do differently because of their harnesses?",
+  "subject": "Agent architecture",
+  "steps": [
+    [
+      "Task setup",
+      "Build investigation"
+    ],
+    [
+      "Tool registry",
+      "Available capabilities"
+    ],
+    [
+      "Execution controller",
+      "Proposed tool call"
+    ],
+    [
+      "Observation handler",
+      "Tool result and status"
+    ]
+  ],
+  "answer": "The harness determines which observations and actions are available, how requests execute, and which evidence qualifies as completion.",
+  "sources": [
+    [
+      "Anthropic on harnesses for long-running agents",
+      "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    ],
+    [
+      "Anthropic on designing tools for agents",
+      "https://www.anthropic.com/research/writing-tools-for-agents"
+    ]
+  ],
+  "nav": [
+    [
+      0.0,
+      0,
+      "Case · Agent architecture",
+      [
+        [
+          435,
+          278,
+          1030,
+          302,
+          18,
+          "Try the design exercise"
+        ]
+      ]
+    ],
+    [
+      14.28,
+      1,
+      "Follow one case from the first input to the outcome",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ]
+      ]
+    ],
+    [
+      30.9,
+      1,
+      "Identify the next responsibility",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ]
+      ]
+    ],
+    [
+      47.52,
+      1,
+      "Trace the four responsibilities",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      69.68,
+      2,
+      "Decide what the design must support",
+      []
+    ],
+    [
+      88.265,
+      3,
+      "Separate the result from the conditions for accepting it",
+      []
+    ],
+    [
+      107.001,
+      3,
+      "Identify conditions for the expected path",
+      []
+    ],
+    [
+      125.151,
+      3,
+      "Test the condition on both paths",
+      [
+        [
+          847,
+          509,
+          675,
+          198,
+          12,
+          "Inspect recovery"
+        ]
+      ]
+    ],
+    [
+      146.815,
+      4,
+      "A · Set revision and investigation limits",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Set revision and investigation limits"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Map permitted tools to implementations"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve an attempt and run the test"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Preserve outcome and evidence"
+        ]
+      ]
+    ],
+    [
+      160.345,
+      5,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Task setup"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Tool registry"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Execution controller"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      171.545,
+      5,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      182.745,
+      5,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      194.505,
+      5,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      206.265,
+      5,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      216.345,
+      6,
+      "A · Map permitted tools to implementations",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Set revision and investigation limits"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Map permitted tools to implementations"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve an attempt and run the test"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Preserve outcome and evidence"
+        ]
+      ]
+    ],
+    [
+      231.95,
+      7,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Task setup"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Tool registry"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Execution controller"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      243.425,
+      7,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      254.9,
+      7,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      266.949,
+      7,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      278.998,
+      7,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      289.325,
+      8,
+      "A · Reserve an attempt and run the test",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Set revision and investigation limits"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Map permitted tools to implementations"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve an attempt and run the test"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Preserve outcome and evidence"
+        ]
+      ]
+    ],
+    [
+      303.705,
+      9,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Task setup"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Tool registry"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Execution controller"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      315.05,
+      9,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      326.395,
+      9,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      338.307,
+      9,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      350.219,
+      9,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      360.43,
+      10,
+      "A · Preserve outcome and evidence",
+      [
+        [
+          170,
+          276,
+          1365,
+          88,
+          4,
+          "Set revision and investigation limits"
+        ],
+        [
+          170,
+          386,
+          1365,
+          88,
+          6,
+          "Map permitted tools to implementations"
+        ],
+        [
+          170,
+          496,
+          1365,
+          88,
+          8,
+          "Reserve an attempt and run the test"
+        ],
+        [
+          170,
+          606,
+          1365,
+          88,
+          10,
+          "Preserve outcome and evidence"
+        ]
+      ]
+    ],
+    [
+      374.86,
+      11,
+      "R · Locate the work and its owner",
+      [
+        [
+          66,
+          280,
+          679,
+          187,
+          4,
+          "Task setup"
+        ],
+        [
+          854,
+          280,
+          679,
+          187,
+          6,
+          "Tool registry"
+        ],
+        [
+          66,
+          510,
+          679,
+          187,
+          8,
+          "Execution controller"
+        ],
+        [
+          854,
+          510,
+          679,
+          187,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      386.65,
+      11,
+      "C · Follow the value into the operation",
+      []
+    ],
+    [
+      398.44,
+      11,
+      "C · Read the input and identify the result",
+      []
+    ],
+    [
+      410.82,
+      11,
+      "C · Read the sequence from top to bottom",
+      []
+    ],
+    [
+      423.199,
+      11,
+      "Place the operation in the complete sequence",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      433.81,
+      12,
+      "Locate the failure before choosing a recovery action",
+      []
+    ],
+    [
+      446.315,
+      13,
+      "Check the precondition before repeating work",
+      [
+        [
+          847,
+          509,
+          675,
+          198,
+          12,
+          "Inspect recovery"
+        ]
+      ]
+    ],
+    [
+      464.203,
+      13,
+      "Where could the visible symptom have started?",
+      []
+    ],
+    [
+      484.327,
+      13,
+      "Recovery · follow the evidence back to its owner",
+      []
+    ],
+    [
+      502.215,
+      14,
+      "Choose an example and a counterexample",
+      []
+    ],
+    [
+      519.55,
+      15,
+      "Compare observations from both cases",
+      []
+    ],
+    [
+      538.574,
+      15,
+      "Interpret the result before deciding",
+      []
+    ],
+    [
+      558.192,
+      15,
+      "Evidence · explain your decision",
+      []
+    ],
+    [
+      579.0,
+      16,
+      "Implementation · RunTest • revision D • suite 7 • dependency variant V2",
+      [
+        [
+          65,
+          277,
+          600,
+          182,
+          4,
+          "Task setup"
+        ],
+        [
+          930,
+          277,
+          600,
+          182,
+          6,
+          "Tool registry"
+        ],
+        [
+          930,
+          519,
+          600,
+          182,
+          8,
+          "Execution controller"
+        ],
+        [
+          65,
+          519,
+          600,
+          182,
+          10,
+          "Observation handler"
+        ]
+      ]
+    ],
+    [
+      605.583,
+      16,
+      "Implementation · RunTest • revision D • suite 7 • dependency variant V2",
+      []
+    ],
+    [
+      635.832,
+      16,
+      "Implementation · RunTest • revision D • suite 7 • dependency variant V2",
+      []
+    ],
+    [
+      670.665,
+      17,
+      "Compare designs · General command runner or named operations",
+      []
+    ],
+    [
+      698.834,
+      17,
+      "Compare designs · General command runner or named operations",
+      []
+    ],
+    [
+      730.889,
+      17,
+      "Compare designs · General command runner or named operations",
+      []
+    ],
+    [
+      767.8,
+      18,
+      "Reconsider the constraints · 8 reproduced failures • runner advertised on all cases",
+      []
+    ],
+    [
+      793.008,
+      18,
+      "Reconsider the constraints · 8 reproduced failures • runner advertised on all cases",
+      []
+    ],
+    [
+      821.693,
+      18,
+      "Reconsider the constraints · 8 reproduced failures • runner advertised on all cases",
+      []
+    ],
+    [
+      854.725,
+      19,
+      "Defend your decision · Same snapshot • same budget • graded separately",
+      []
+    ],
+    [
+      883.078,
+      19,
+      "Defend your decision · Same snapshot • same budget • graded separately",
+      []
+    ],
+    [
+      915.342,
+      19,
+      "Defend your decision · Same snapshot • same budget • graded separately",
+      []
+    ]
+  ],
+  "duration": 952.495,
+  "links": [
+    [
+      "record",
+      "Set revision and investigation limits",
+      "Revision D • 3 runs • 8 minutes"
+    ],
+    [
+      "service",
+      "Map permitted tools to implementations",
+      "Log search and isolated test runner"
+    ],
+    [
+      "service",
+      "Reserve an attempt and run the test",
+      "Workspace 4 • actual revision D"
+    ],
+    [
+      "service",
+      "Preserve outcome and evidence",
+      "Setup status and failure signature"
+    ],
+    [
+      "Did the same test fail the same way?",
+      "Report a matching reproduction",
+      "Keep the diagnosis provisional"
+    ],
+    [
+      "Runner unavailable",
+      "Job identity and remaining attempts",
+      "Explain from logs and flag the gap"
+    ],
+    [
+      "Compare identical failures",
+      "Disable the test runner",
+      "Verified reproduction, cost and time"
+    ]
+  ],
+  "experiment": {
+    "title": "What can this harness substantiate?",
+    "setup": "Both assistants use the same model and investigate an assertion failure in suite seven at revision D. The harness can supply logs, an isolated runner or a runner with an incomplete environment. Change the available capability or observed result. Predict the strongest supported claim.",
+    "values": [
+      "Logs only",
+      "Setup error",
+      "Other failure",
+      "Wrong revision",
+      "Matching failure"
+    ],
+    "initial": 1,
+    "label": "Harness and result (execution scenario)",
+    "result": [
+      [
+        "Require suite 7, revision D and matching assertion",
+        "Offer only permitted log search",
+        "Read the original log",
+        "Report a hypothesis from logs"
+      ],
+      [
+        "Require suite 7, revision D and matching assertion",
+        "Offer log search and an isolated test runner",
+        "Package mirror unavailable • test never started",
+        "Report incomplete setup"
+      ],
+      [
+        "Require suite 7, revision D and matching assertion",
+        "Offer log search and an isolated test runner",
+        "Suite 7 failed a different assertion",
+        "Investigate the new error separately"
+      ],
+      [
+        "Require suite 7, revision D and matching assertion",
+        "Offer log search and an isolated test runner",
+        "Worker ran suite 7 on revision C",
+        "Reject evidence from revision C"
+      ],
+      [
+        "Require suite 7, revision D and matching assertion",
+        "Offer log search and an isolated test runner",
+        "Worker reproduced the assertion on D",
+        "Report a matching reproduction"
+      ]
+    ],
+    "explain": "The execution record establishes what ran. A nonzero exit can come from setup, a different assertion or a different revision. Require the agreed signature and environment before reporting a reproduction, and evaluate the explanation of its cause separately.",
+    "signature": "77aab7776d09dac8d78330587bbbda5df300ef78b88ff51be7181cf7a32fd828"
+  },
+  "descriptions": [
+    "Same model • logs only or isolated execution",
+    "Same model • logs only or isolated execution",
+    "Prepare input → invoke model → validate → observe",
+    "Prepare input → invoke model → validate → observe",
+    "Task 19 • revision D • 3 runs • 8 minutes",
+    "Task 19 • revision D • 3 runs • 8 minutes",
+    "Read build log • run selected test • inspect result",
+    "Read build log • run selected test • inspect result",
+    "Workspace 4 • revision D • one run reserved",
+    "Workspace 4 • revision D • one run reserved",
+    "Run 1 • same test and error • environment E",
+    "Run 1 • same test and error • environment E",
+    "Runner unavailable • diagnosis still provisional",
+    "Runner unavailable • diagnosis still provisional",
+    "Fixed budget • same failures • one capability changed",
+    "Fixed budget • same failures • one capability changed",
+    "RunTest • revision D • suite 7 • dependency variant V2",
+    "General command runner or named operations",
+    "8 reproduced failures • runner advertised on all cases",
+    "Same snapshot • same budget • graded separately"
+  ],
+  "starts": [
+    0.0,
+    14.28,
+    69.68,
+    88.265,
+    146.815,
+    160.345,
+    216.345,
+    231.95,
+    289.325,
+    303.705,
+    360.43,
+    374.86,
+    433.81,
+    446.315,
+    502.215,
+    519.55,
+    579.0,
+    670.665,
+    767.8,
+    854.725
+  ],
+  "format": "architecture",
+  "media": "media/04.3.mp4"
+}

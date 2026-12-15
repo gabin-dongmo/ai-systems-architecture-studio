@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+.venv/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+*.zip
+*.part
+*.tmp
+*.backup.json
+*.notes.md
+.study-lock/
+dist/
+.study-progress*
+study-progress*.json
+Studio-notes*.md
+*.log

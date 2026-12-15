@@ -1,0 +1,476 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.025
+A platform team wants one capacity estimate for all its AI work.
+
+00:00:05.025 --> 00:00:13.655
+A developer waiting for an explanation, an agent running a migration and a nightly evaluation each experience delay differently.
+
+00:00:13.655 --> 00:00:18.010
+First we need to describe the work and who waits for it.
+
+00:00:18.010 --> 00:00:21.510
+Ask the team to count yesterday’s requests.
+
+00:00:21.510 --> 00:00:24.735
+The editor engineer might give you a number of questions.
+
+00:00:24.735 --> 00:00:28.635
+The inference engineer might count individual calls to a model.
+
+00:00:28.635 --> 00:00:32.140
+The migration engineer might count repositories.
+
+00:00:32.140 --> 00:00:37.040
+Imagine one repository takes sixty model calls to migrate.
+
+00:00:37.040 --> 00:00:45.095
+A dashboard showing sixty requests could describe an entire migration or sixty separate developers waiting for help.
+
+00:00:45.095 --> 00:00:49.445
+Those situations justify different scheduling decisions.
+
+00:00:49.445 --> 00:00:54.975
+Give a task a stable identifier and associate each call with its parent task.
+
+00:00:54.975 --> 00:01:01.325
+For an interactive task, record whether a person can keep working while the response arrives.
+
+00:01:01.325 --> 00:01:09.705
+For a migration, name the observable finish, perhaps the moment the converted repository builds and the owner receives the results.
+
+00:01:09.705 --> 00:01:14.760
+Now we can tell what gets delayed when we postpone a call.
+
+00:01:14.760 --> 00:01:17.935
+A shared queue can keep machines busy.
+
+00:01:17.935 --> 00:01:22.735
+Separate queues make it easier to protect interactive responses from long jobs.
+
+00:01:22.735 --> 00:01:30.015
+Before choosing, we'd characterize the arrival pattern, size and completion requirement of each workload.
+
+00:01:30.015 --> 00:01:32.515
+Think about the shape of demand.
+
+00:01:32.515 --> 00:01:36.115
+Six hundred requests in a minute average ten per second.
+
+00:01:36.115 --> 00:01:40.745
+Suppose a worker pool handles twelve comparable requests a second.
+
+00:01:40.745 --> 00:01:47.120
+Ten evenly spaced arrivals per second leave spare capacity in this simplified model.
+
+00:01:47.120 --> 00:01:53.600
+Six hundred arriving together take roughly fifty seconds to clear, even if nobody else arrives.
+
+00:01:53.600 --> 00:01:57.825
+We need arrival timestamps precise enough to see bursts.
+
+00:01:57.825 --> 00:02:04.355
+A histogram of prompt lengths helps too, but keep the association between size and arrival time.
+
+00:02:04.355 --> 00:02:10.030
+A deployment could trigger a synchronized burst of particularly large prompts.
+
+00:02:10.030 --> 00:02:15.060
+Shuffling those lengths independently would make our test easier than the incident.
+
+00:02:15.060 --> 00:02:25.515
+For privacy, we can often retain token counts, task types and relative timing while replacing the original text with synthetic inputs.
+
+00:02:25.515 --> 00:02:33.040
+The client records when a question leaves the editor, when the first useful response appears and when the answer finishes.
+
+00:02:33.040 --> 00:02:37.945
+Long prompts and long answers place different demands on the serving system.
+
+00:02:37.945 --> 00:02:41.795
+Assume the editor sends a request at time zero.
+
+00:02:41.795 --> 00:02:51.125
+The gateway accepts it at fifty milliseconds, the model worker starts at four hundred and the first generated token reaches the client at eight hundred.
+
+00:02:51.125 --> 00:02:55.900
+The editor buffers a complete line until nine hundred milliseconds.
+
+00:02:55.900 --> 00:02:57.575
+Which number would you quote?
+
+00:02:57.575 --> 00:03:03.530
+To the developer I’d describe the nine hundred milliseconds, provided that line actually helps.
+
+00:03:03.530 --> 00:03:11.005
+To the serving engineer I’d also report the three hundred and fifty milliseconds between acceptance and execution.
+
+00:03:11.005 --> 00:03:13.685
+It’s a candidate for investigation.
+
+00:03:13.685 --> 00:03:20.335
+The request could’ve been waiting for authentication, a free worker or more inputs to form a batch.
+
+00:03:20.335 --> 00:03:24.660
+Instrument those boundaries before assigning the whole interval to one cause.
+
+00:03:24.660 --> 00:03:27.490
+Keep the final completion time too.
+
+00:03:27.490 --> 00:03:33.170
+A fast introduction followed by a long pause still interrupts work.
+
+00:03:33.170 --> 00:03:39.570
+A background agent alternates between model calls, tools and waits for external events.
+
+00:03:39.570 --> 00:03:43.450
+Record the number of calls per task and the time between them.
+
+00:03:43.450 --> 00:03:49.080
+A task can stay open for hours while using little accelerator time.
+
+00:03:49.080 --> 00:03:54.305
+Give the migration agent sixty sequential calls at two seconds apiece.
+
+00:03:54.305 --> 00:03:57.055
+That’s two minutes inside model requests.
+
+00:03:57.055 --> 00:04:01.985
+If the overall job lasts an hour, where did the other fifty-eight minutes go?
+
+00:04:01.985 --> 00:04:04.785
+It might have been waiting on a build farm.
+
+00:04:04.785 --> 00:04:08.790
+It might have spent time reading files or waiting for approval.
+
+00:04:08.790 --> 00:04:17.840
+Even the two minutes include queues and communication, so charging two minutes of exclusive accelerator use would need stronger evidence.
+
+00:04:17.840 --> 00:04:21.970
+Draw one interval per attempt and mark which attempts overlap.
+
+00:04:21.970 --> 00:04:28.145
+For parallel agents, adding every duration can produce a number larger than wall time.
+
+00:04:28.145 --> 00:04:32.475
+We’d use that sum to investigate demand on the shared service.
+
+00:04:32.475 --> 00:04:40.530
+We’d use the longest dependent sequence of operations to investigate why this migration finished late.
+
+00:04:40.530 --> 00:04:45.030
+An embedding job converts documents into vectors for search.
+
+00:04:45.030 --> 00:04:48.905
+An evaluation job runs test cases and scores results.
+
+00:04:48.905 --> 00:04:55.585
+For both, record the number of items, their size distribution and the deadline for the complete set.
+
+00:04:55.585 --> 00:05:02.160
+A nightly evaluation needs scores for a hundred and eighty thousand cases in ninety minutes.
+
+00:05:02.160 --> 00:05:08.690
+Divide the work by fifty-four hundred seconds and you get about thirty-three and a third cases per second.
+
+00:05:08.690 --> 00:05:13.740
+Suppose the report needs the last fifteen minutes to aggregate results.
+
+00:05:13.740 --> 00:05:18.670
+Now the workers need forty cases a second before allowing for retries.
+
+00:05:18.670 --> 00:05:26.370
+If each case calls a model twice and runs a separate grader, describe those three operations independently.
+
+00:05:26.370 --> 00:05:31.775
+A grader using the same accelerator pool competes with the very requests it’s grading.
+
+00:05:31.775 --> 00:05:38.175
+For document indexing, include the time until the search service can retrieve new vectors.
+
+00:05:38.175 --> 00:05:44.605
+Completing the embedding calculation doesn’t guarantee a developer’s next search can find the document.
+
+00:05:44.605 --> 00:05:49.510
+Define one finish event for each promised outcome.
+
+00:05:49.510 --> 00:05:53.760
+Training updates model parameters across repeated steps.
+
+00:05:53.760 --> 00:06:01.540
+The team needs examples processed per second, time to a quality target and time lost to checkpointing or recovery.
+
+00:06:01.540 --> 00:06:05.895
+A first response metric wouldn't describe that work.
+
+00:06:05.895 --> 00:06:12.795
+Picture a training run taking one second per step and pausing twenty seconds to save every hundred steps.
+
+00:06:12.795 --> 00:06:16.295
+One complete cycle takes a hundred and twenty seconds.
+
+00:06:16.295 --> 00:06:19.350
+Saving accounts for one sixth of that time.
+
+00:06:19.350 --> 00:06:25.175
+Doubling the interval would reduce that fraction, but a crash could discard more work.
+
+00:06:25.175 --> 00:06:33.880
+A checkpoint needs the state required to continue, which can include the optimizer’s accumulated values and the position in the training data.
+
+00:06:33.880 --> 00:06:36.105
+Test restoring it.
+
+00:06:36.105 --> 00:06:43.180
+An accelerated run that processes more examples per second can still take longer to reach an agreed validation score
+
+00:06:43.180 --> 00:06:46.485
+if a larger batch changes how the model learns.
+
+00:06:46.485 --> 00:06:55.715
+Hold the evaluation set and quality criterion fixed when you compare time to target, and report runs that never reach it.
+
+00:06:55.715 --> 00:07:05.115
+If a repository migration triggers a sudden burst of indexing, defer lower-priority batches or reserve capacity for developers.
+
+00:07:05.115 --> 00:07:09.295
+Revisit the assumptions about simultaneous arrivals.
+
+00:07:09.295 --> 00:07:14.395
+Say we dedicate two of eight identical workers to editor requests.
+
+00:07:14.395 --> 00:07:21.475
+The remaining six might finish the nightly evaluation on time, or they might leave a backlog that grows every night.
+
+00:07:21.475 --> 00:07:26.700
+Try lending idle interactive capacity to small indexing batches.
+
+00:07:26.700 --> 00:07:33.080
+Cap each borrowed assignment so an editor request won’t wait behind an entire repository.
+
+00:07:33.080 --> 00:07:38.955
+That only works if the scheduler can reclaim capacity within the acceptable delay.
+
+00:07:38.955 --> 00:07:45.510
+A running batch that can’t be interrupted sets a lower bound on how quickly a borrowed worker can respond.
+
+00:07:45.510 --> 00:07:52.735
+Make every completed indexing unit identifiable so rescheduling doesn’t add duplicate documents.
+
+00:07:52.735 --> 00:07:57.440
+Monitor the age of the oldest waiting batch alongside the editor delay.
+
+00:07:57.440 --> 00:08:05.170
+Otherwise a policy that makes interactive work look healthy can postpone maintenance indefinitely.
+
+00:08:05.170 --> 00:08:10.320
+Replay typical and bursty arrivals with representative input sizes.
+
+00:08:10.320 --> 00:08:18.075
+Compare interactive response times, completed background tasks and missed batch deadlines for each queue design.
+
+00:08:18.075 --> 00:08:22.550
+Run the original timestamped arrivals into both designs.
+
+00:08:22.550 --> 00:08:28.780
+Have the load generator send the next request on schedule even when the last request hasn’t returned.
+
+00:08:28.780 --> 00:08:34.930
+A generator that waits for each response reduces its own demand when the service struggles.
+
+00:08:34.930 --> 00:08:39.310
+Record offered, accepted, rejected and completed work.
+
+00:08:39.310 --> 00:08:48.560
+Now decide what you’d recommend if reserving workers cuts the slowest editor waits but pushes the nightly report past its deadline.
+
+00:08:48.560 --> 00:08:53.390
+My next question would be whether the deadline allows indexing to start earlier.
+
+00:08:53.390 --> 00:09:00.440
+If the inputs arrive too late for that, I’d test smaller borrowed batches or additional capacity.
+
+00:09:00.440 --> 00:09:09.245
+We’ve turned a general question about how many machines to buy into a test of which commitments a specific schedule can satisfy.
+
+00:09:09.245 --> 00:09:12.520
+The scheduler needs an input it can replay.
+
+00:09:12.520 --> 00:09:16.495
+I’d start with one row per event and a shared task identifier.
+
+00:09:16.495 --> 00:09:19.820
+Migration M nine has a call numbered twenty-seven.
+
+00:09:19.820 --> 00:09:21.645
+The first attempt times out.
+
+00:09:21.645 --> 00:09:23.600
+The second succeeds.
+
+00:09:23.600 --> 00:09:32.950
+Each row includes the workload class, call identifier, attempt number, event type and elapsed time from a common origin in the test.
+
+00:09:32.950 --> 00:09:38.930
+The arrival event also records input size, requested output limit and deadline.
+
+00:09:38.930 --> 00:09:43.355
+When the worker finishes, record the actual output size.
+
+00:09:43.355 --> 00:09:50.160
+Now reconstruct a call arriving at second ten, starting at second thirteen and failing at second eighteen.
+
+00:09:50.160 --> 00:09:55.235
+A retry arrives at second twenty and finishes at second twenty-four.
+
+00:09:55.235 --> 00:09:59.435
+The developer experienced fourteen seconds from the original arrival.
+
+00:09:59.435 --> 00:10:04.215
+The first attempt spent three seconds waiting and five seconds executing.
+
+00:10:04.215 --> 00:10:07.315
+The retry delay used two seconds.
+
+00:10:07.315 --> 00:10:12.865
+The last four seconds still need a start event if we want to separate waiting from execution.
+
+00:10:12.865 --> 00:10:17.970
+This is why I’d keep the individual events instead of a single duration field.
+
+00:10:17.970 --> 00:10:24.020
+We can derive a task view for the migration owner and a demand view for the serving team.
+
+00:10:24.020 --> 00:10:27.525
+In a replay, preserve the logical dependency.
+
+00:10:27.525 --> 00:10:35.555
+Don’t schedule the retry at second twenty if the first attempt under the revised design actually succeeded.
+
+00:10:35.555 --> 00:10:41.180
+A load generator can replay every recorded call at its original timestamp.
+
+00:10:41.180 --> 00:10:48.435
+This gives two configurations the same offered sequence, which helps isolate how their queues respond to demand.
+
+00:10:48.435 --> 00:10:53.985
+It also assumes the arrival process doesn’t change when the service gets faster.
+
+00:10:53.985 --> 00:10:59.660
+That’s reasonable for some external events, such as a scheduled import that starts every hour.
+
+00:10:59.660 --> 00:11:02.540
+It breaks down inside an agent loop.
+
+00:11:02.540 --> 00:11:09.315
+A migration agent may need the output of call twenty-six before it can issue call twenty-seven.
+
+00:11:09.315 --> 00:11:16.245
+If the new configuration finishes the first call late, a fixed replay could submit work that couldn’t exist yet.
+
+00:11:16.245 --> 00:11:21.670
+A different implementation simulates each task’s transitions, including the waits
+
+00:11:21.670 --> 00:11:27.500
+for external tools, and lets new model requests arrive when their prerequisites finish.
+
+00:11:27.500 --> 00:11:33.250
+MLPerf Inference describes benchmark scenarios with different demand patterns.
+
+00:11:33.250 --> 00:11:39.605
+When designing our own application test, we should also make the assumed client behavior explicit.
+
+00:11:39.605 --> 00:11:47.930
+I’d preserve the original arrivals of independent developer tasks, then simulate dependent work inside each migration.
+
+00:11:47.930 --> 00:11:50.910
+Compare this result with the fixed replay.
+
+00:11:50.910 --> 00:12:00.190
+If the fixed replay produces a much higher concurrency peak, inspect which overlapping calls depended on results that weren’t ready yet.
+
+00:12:00.190 --> 00:12:07.820
+The difference tells us whether the estimated need for extra workers rests on a realistic workload.
+
+00:12:07.820 --> 00:12:10.520
+Now change one condition.
+
+00:12:10.520 --> 00:12:17.695
+The team introduces a faster model worker that cuts the typical duration of an individual migration call in half.
+
+00:12:17.695 --> 00:12:22.675
+The number of repositories entering migration each hour stays the same.
+
+00:12:22.675 --> 00:12:29.425
+In a controlled trial the model queue drains earlier, but the external build service’s queue grows,
+
+00:12:29.425 --> 00:12:33.405
+and more developers wait for feedback on ordinary builds.
+
+00:12:33.405 --> 00:12:38.280
+The migration team shows a chart of model calls completed per minute.
+
+00:12:38.280 --> 00:12:40.780
+It has doubled during the opening burst.
+
+00:12:40.780 --> 00:12:46.385
+They propose adding another set of model workers to finish the remaining jobs even sooner.
+
+00:12:46.385 --> 00:12:53.210
+The build service is shared with developer changes and can start only a fixed number of builds each minute.
+
+00:12:53.210 --> 00:12:57.090
+Each successful planning call releases a build request.
+
+00:12:57.090 --> 00:13:02.390
+A migration can’t issue its next planning call until the build finishes.
+
+00:13:02.390 --> 00:13:10.245
+What measurement would help you distinguish a real increase in completed migrations from a temporary burst of intermediate work?
+
+00:13:10.245 --> 00:13:18.450
+Which event should control admission of additional migration tasks if the organization wants to protect ordinary builds?
+
+00:13:18.450 --> 00:13:27.525
+Prepare a short explanation for the platform team that accounts for both queues and identifies one result that could change your recommendation.
+
+00:13:27.525 --> 00:13:36.675
+Take a moment to reason through the first few tasks before hearing my answer.
+
+00:13:36.675 --> 00:13:46.655
+I’d count repositories reaching their final verified build per hour and track the age of ordinary build requests alongside that outcome.
+
+00:13:46.655 --> 00:13:54.785
+A faster planning call can release work into the build queue sooner without changing the number of builds the service can complete.
+
+00:13:54.785 --> 00:14:03.260
+Use the task identifiers to join each call to its resulting build and measure how many migrations are waiting at that boundary.
+
+00:14:03.260 --> 00:14:08.765
+Test a limit on concurrent migration builds or a reservation for ordinary work.
+
+00:14:08.765 --> 00:14:16.115
+The migration coordinator can wait for available build capacity before releasing another eligible task.
+
+00:14:16.115 --> 00:14:21.820
+Keep the number and size of incoming repositories and developer builds comparable.
+
+00:14:21.820 --> 00:14:32.075
+As a negative control, replay the same developer demand with migration build submissions disabled while preserving the unrelated model traffic.
+
+00:14:32.075 --> 00:14:41.355
+If ordinary builds remain slow, investigate shared resources or other changes before assigning the cause to migration demand.
+
+00:14:41.355 --> 00:14:50.185
+If protecting build capacity restores developer waits and leaves completed migrations nearly unchanged, I’d keep the limit.
+
+00:14:50.185 --> 00:14:57.335
+If the build service consistently has idle capacity, migration tasks wait predominantly for inference
+
+00:14:57.335 --> 00:15:05.090
+and additional workers increase verified completions without delaying developers, I’d reverse that recommendation.
+
+00:15:05.090 --> 00:15:14.595
+The strongest evidence connects a proposed scheduling change to both customers’ outcomes through the operations they actually share.
+

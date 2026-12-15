@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "architecture-starter",
+  "title": "AI Systems Architecture Studio",
+  "tagline": "Study one system at a time. Follow the data, change an input, and explain the result.",
+  "lessons": [
+    "04.3",
+    "12.1"
+  ]
+}
