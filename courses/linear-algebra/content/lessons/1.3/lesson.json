@@ -1,0 +1,143 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Vectors in the plane and beyond",
+  "topics": "dot product, inner product, norm, length, unit vector, angle, cosine, orthogonal, perpendicular, projection, Cauchy-Schwarz, triangle inequality",
+  "question": "Why did we need the Cauchy–Schwarz inequality before talking about angles in $\\mathbb R^{50}$?",
+  "answer": "In $\\mathbb R^{50}$ there is no picture to measure, so we define the angle by its cosine, using the formula. A cosine has to lie between $-1$ and $1$. Cauchy–Schwarz guarantees that the formula always gives such a number.",
+  "sources": [
+    [
+      "Interactive Linear Algebra (Margalit and Rabinoff)",
+      "https://math.libretexts.org/Bookshelves/Linear_Algebra/Interactive_Linear_Algebra_(Margalit_and_Rabinoff)"
+    ],
+    [
+      "Essence of linear algebra, video series (3Blue1Brown)",
+      "https://3blue1brown.com/topics/linear-algebra"
+    ]
+  ],
+  "media": null,
+  "activity": {
+    "prompt": "The dot product of two nonzero vectors is $-3$. What can you say about the angle between them?",
+    "choices": [
+      {
+        "label": "It is more than 90 degrees",
+        "feedback": "Yes. Lengths are positive, so the cosine must be negative, and that happens for angles above 90 degrees."
+      },
+      {
+        "label": "It is less than 90 degrees",
+        "feedback": "Angles below 90 degrees have a positive cosine, which gives a positive dot product. Try it in the experiment."
+      },
+      {
+        "label": "Nothing without knowing the lengths",
+        "feedback": "You need the lengths for the exact angle. The sign alone already tells you which side of 90 degrees it is on."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 5,
+      "title": "Dot product and angle",
+      "mode": "dot",
+      "v": [
+        2,
+        1
+      ],
+      "w": [
+        1,
+        3
+      ],
+      "prompt": "Predict where $\\mathbf w$ must point for the dot product to be zero. Then drag it there. What happens to the purple shadow?"
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "Find the length of $\\begin{bmatrix} 5 \\\\ -12 \\end{bmatrix}$.",
+      "check": {
+        "labels": [
+          "length"
+        ],
+        "values": [
+          13
+        ]
+      },
+      "hint": "Square each component. The minus sign disappears.",
+      "solution": "$\\sqrt{5^2 + (-12)^2} = \\sqrt{25 + 144} = \\sqrt{169} = 13$."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Find $\\begin{bmatrix} 1 \\\\ -2 \\\\ 3 \\end{bmatrix} \\cdot \\begin{bmatrix} 4 \\\\ 1 \\\\ -1 \\end{bmatrix}$.",
+      "check": {
+        "labels": [
+          "dot product"
+        ],
+        "values": [
+          -1
+        ]
+      },
+      "hint": "The answer is one number.",
+      "solution": "$1 \\cdot 4 + (-2) \\cdot 1 + 3 \\cdot (-1) = 4 - 2 - 3 = -1$."
+    },
+    {
+      "kind": "Solve",
+      "prompt": "For which $k$ is $\\begin{bmatrix} k \\\\ 3 \\end{bmatrix}$ orthogonal to $\\begin{bmatrix} 2 \\\\ -4 \\end{bmatrix}$?",
+      "check": {
+        "labels": [
+          "$k$"
+        ],
+        "values": [
+          6
+        ]
+      },
+      "hint": "Orthogonal means that the dot product is zero.",
+      "solution": "We need $2k - 12 = 0$, so $k = 6$."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Find the angle, in degrees, between $\\begin{bmatrix} 2 \\\\ 2 \\end{bmatrix}$ and $\\begin{bmatrix} 0 \\\\ 3 \\end{bmatrix}$.",
+      "check": {
+        "labels": [
+          "degrees"
+        ],
+        "values": [
+          45
+        ]
+      },
+      "hint": "Find the dot product and both lengths, then solve for $\\cos\\theta$.",
+      "solution": "The dot product is 6. The lengths are $\\sqrt{8} = 2\\sqrt{2}$ and 3. So $\\cos\\theta = \\frac{6}{6\\sqrt{2}} = \\frac{1}{\\sqrt{2}}$, and the angle is 45 degrees."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Find the projection of $\\begin{bmatrix} 4 \\\\ 2 \\end{bmatrix}$ onto $\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$.",
+      "check": {
+        "labels": [
+          "first",
+          "second"
+        ],
+        "values": [
+          3,
+          3
+        ]
+      },
+      "hint": "Here $\\mathbf v$ is the vector you project onto. Find $c$ first.",
+      "solution": "$c = \\frac{4 + 2}{1 + 1} = 3$, so the projection is $\\begin{bmatrix} 3 \\\\ 3 \\end{bmatrix}$. Check: the rest is $\\begin{bmatrix} 1 \\\\ -1 \\end{bmatrix}$, which is orthogonal to $\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$."
+    },
+    {
+      "kind": "Prove",
+      "prompt": "Prove that $\\lVert c\\mathbf v \\rVert = |c| \\lVert \\mathbf v \\rVert$ for every scalar $c$ and every $\\mathbf v \\in \\mathbb R^n$.",
+      "hint": "Square the left side and write it as a dot product. What is $\\sqrt{c^2}$ when $c$ is negative?",
+      "solution": "Use the rules of the dot product:\n\n$$\\lVert c\\mathbf v \\rVert^2 = (c\\mathbf v) \\cdot (c\\mathbf v) = c^2 (\\mathbf v \\cdot \\mathbf v) = c^2 \\lVert \\mathbf v \\rVert^2$$\n\nTake square roots. Since $\\sqrt{c^2} = |c|$, we get $\\lVert c\\mathbf v \\rVert = |c| \\lVert \\mathbf v \\rVert$.\n\nWriting $c$ in place of $|c|$ is the usual slip. For $c = -2$ it would give a negative length."
+    },
+    {
+      "kind": "Prove",
+      "prompt": "Prove that $\\mathbf v$ and $\\mathbf w$ are orthogonal exactly when $\\lVert \\mathbf v + \\mathbf w \\rVert^2 = \\lVert \\mathbf v \\rVert^2 + \\lVert \\mathbf w \\rVert^2$.",
+      "hint": "Expand the left side with the dot product and compare it with the right side.",
+      "solution": "For all vectors,\n\n$$\\lVert \\mathbf v + \\mathbf w \\rVert^2 = (\\mathbf v + \\mathbf w) \\cdot (\\mathbf v + \\mathbf w) = \\lVert \\mathbf v \\rVert^2 + 2\\,\\mathbf v \\cdot \\mathbf w + \\lVert \\mathbf w \\rVert^2$$\n\nSo the equation in the problem holds exactly when $2\\,\\mathbf v \\cdot \\mathbf w = 0$, which means $\\mathbf v \\cdot \\mathbf w = 0$. That is the definition of orthogonal.\n\nYou have proved the theorem of Pythagoras and its converse, in every dimension."
+    },
+    {
+      "kind": "Challenge proof",
+      "prompt": "Prove the **triangle inequality**: $\\lVert \\mathbf v + \\mathbf w \\rVert \\le \\lVert \\mathbf v \\rVert + \\lVert \\mathbf w \\rVert$ for all $\\mathbf v, \\mathbf w \\in \\mathbb R^n$.",
+      "hint": "Square both sides. Which result from the lesson compares the middle terms?",
+      "solution": "Expand the square, then use Cauchy–Schwarz in the form $\\mathbf v \\cdot \\mathbf w \\le |\\mathbf v \\cdot \\mathbf w| \\le \\lVert \\mathbf v \\rVert \\lVert \\mathbf w \\rVert$:\n\n$$\\lVert \\mathbf v + \\mathbf w \\rVert^2 = \\lVert \\mathbf v \\rVert^2 + 2\\,\\mathbf v \\cdot \\mathbf w + \\lVert \\mathbf w \\rVert^2 \\le \\lVert \\mathbf v \\rVert^2 + 2\\lVert \\mathbf v \\rVert \\lVert \\mathbf w \\rVert + \\lVert \\mathbf w \\rVert^2$$\n\nThe right side is $\\left(\\lVert \\mathbf v \\rVert + \\lVert \\mathbf w \\rVert\\right)^2$. Both quantities being squared are at least zero, so taking square roots keeps the inequality:\n\n$$\\lVert \\mathbf v + \\mathbf w \\rVert \\le \\lVert \\mathbf v \\rVert + \\lVert \\mathbf w \\rVert$$\n\nIn words, a detour is never shorter than the direct walk."
+    }
+  ]
+}

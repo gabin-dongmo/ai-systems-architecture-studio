@@ -1,0 +1,75 @@
+[
+  {
+    "title": "Course map",
+    "sections": [
+      {
+        "title": "How this course works",
+        "refs": [],
+        "text": "The course has 54 lessons in ten parts. In each part, the lessons under **Related chapters** are ready to study. The others are planned.\n\nParts 1 to 3 cover the calculations of a first university course. Part 4 teaches proof. Parts 5 to 10 cover the second, proof-based course that mathematics students take.\n\nFor each lesson:\n\n1. Read a passage, then use the experiment before moving on. Predict first.\n2. Open **Practice** and work on paper. Open a hint only after a real attempt.\n3. Redo any missed problem two days later without looking at the solution.\n\nMove to the next part when you can meet its checkpoint without notes."
+      },
+      {
+        "title": "Part 1 · Vectors in the plane and beyond",
+        "refs": [
+          "1.1",
+          "1.2",
+          "1.3",
+          "1.4"
+        ],
+        "text": "Start with pictures and numbers. Proofs appear from the first lesson, in small doses.\n\n- 1.1 Vectors: arrows and lists of numbers\n- 1.2 Linear combinations and span\n- 1.3 Dot products, length and angle\n- 1.4 Lines, planes and hyperplanes\n\n**Checkpoint.** You can move between a picture, a calculation and a sentence that describes both."
+      },
+      {
+        "title": "Part 2 · Systems of linear equations",
+        "refs": [],
+        "text": "Learn the one algorithm that the rest of the subject keeps using.\n\n- 2.1 Row picture and column picture\n- 2.2 Gaussian elimination\n- 2.3 Reduced row echelon form and solution sets\n- 2.4 When solutions exist and when they are unique\n\n**Checkpoint.** You can solve any linear system by hand and describe all of its solutions."
+      },
+      {
+        "title": "Part 3 · Matrices as actions",
+        "refs": [],
+        "text": "A matrix moves space. Change its entries and watch a shape stretch, turn or collapse.\n\n- 3.1 Matrices as transformations of the plane\n- 3.2 Why matrix multiplication works the way it does\n- 3.3 Inverses\n- 3.4 Transposes, elementary matrices and LU factorization\n\n**Checkpoint.** You can predict what a 2 × 2 matrix does to a square, and prove that a product of invertible matrices is invertible."
+      },
+      {
+        "title": "Part 4 · Reading and writing proofs",
+        "refs": [],
+        "text": "The step from calculating to university mathematics.\n\n- 4.1 Statements, quantifiers and definitions\n- 4.2 Direct proof, contrapositive and contradiction\n- 4.3 Induction\n- 4.4 Sets, functions, injective and surjective\n\n**Checkpoint.** You can write a complete proof of a short unfamiliar statement and find the gap in a flawed one."
+      },
+      {
+        "title": "Part 5 · Vector spaces",
+        "refs": [],
+        "text": "Polynomials, functions and matrices behave like arrows. One set of axioms covers them all.\n\n- 5.1 Fields and the vector space axioms\n- 5.2 Subspaces\n- 5.3 Linear independence\n- 5.4 Bases\n- 5.5 Dimension and the exchange argument\n- 5.6 Sums and direct sums\n\n**Checkpoint.** You can prove that every basis of a finite-dimensional space has the same number of vectors."
+      },
+      {
+        "title": "Part 6 · Linear maps",
+        "refs": [],
+        "text": "The central object of the subject, first without coordinates and then with them.\n\n- 6.1 Linear maps\n- 6.2 Kernel and image\n- 6.3 The rank–nullity theorem\n- 6.4 The matrix of a linear map\n- 6.5 Change of basis and similarity\n- 6.6 Isomorphisms\n- 6.7 Quotient spaces\n- 6.8 Dual spaces\n\n**Checkpoint.** You can prove rank–nullity and use it to settle questions about systems, maps and dimensions."
+      },
+      {
+        "title": "Part 7 · Determinants",
+        "refs": [],
+        "text": "Signed volume, and why one formula is forced on us.\n\n- 7.1 Determinants as signed area and volume\n- 7.2 The defining properties\n- 7.3 Permutations and the general formula\n- 7.4 Cofactors, products and invertibility\n\n**Checkpoint.** You can prove that det(AB) = det(A) det(B) and explain what it means."
+      },
+      {
+        "title": "Part 8 · Eigenvalues and eigenvectors",
+        "refs": [],
+        "text": "Find the directions a map leaves alone, and powers of a matrix become easy.\n\n- 8.1 Eigenvectors and eigenvalues\n- 8.2 The characteristic polynomial\n- 8.3 Diagonalization\n- 8.4 Complex eigenvalues\n- 8.5 Powers, recurrences and Markov chains\n- 8.6 Invariant subspaces and triangular form\n- 8.7 The Cayley–Hamilton theorem\n\n**Checkpoint.** You can decide whether a matrix is diagonalizable and prove your answer."
+      },
+      {
+        "title": "Part 9 · Inner product spaces",
+        "refs": [],
+        "text": "Length and angle return, now in any dimension and over the complex numbers.\n\n- 9.1 Inner products and the Cauchy–Schwarz inequality\n- 9.2 Orthonormal bases, Gram–Schmidt and QR\n- 9.3 Orthogonal projection and least squares\n- 9.4 Adjoints\n- 9.5 The spectral theorem\n- 9.6 Positive operators and quadratic forms\n- 9.7 Orthogonal and unitary maps\n- 9.8 The singular value decomposition\n\n**Checkpoint.** You can state and prove the spectral theorem for self-adjoint operators, and derive the singular value decomposition from it."
+      },
+      {
+        "title": "Part 10 · Canonical forms",
+        "refs": [],
+        "text": "What to do when a matrix cannot be diagonalized.\n\n- 10.1 The minimal polynomial\n- 10.2 Generalized eigenvectors and nilpotent maps\n- 10.3 Jordan form\n- 10.4 Rational canonical form\n- 10.5 Bilinear forms\n\n**Checkpoint.** You can compute a Jordan form and explain why two matrices are or are not similar."
+      }
+    ]
+  },
+  {
+    "title": "",
+    "sections": []
+  },
+  {
+    "title": "",
+    "sections": []
+  }
+]

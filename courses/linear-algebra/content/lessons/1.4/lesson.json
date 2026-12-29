@@ -1,0 +1,161 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Vectors in the plane and beyond",
+  "topics": "line, plane, hyperplane, parametric form, parameter, direction, normal vector, normal form, distance, system of linear equations, if and only if",
+  "question": "In $\\mathbb R^3$, what does the single equation $x = 0$ describe, and why is it not a line?",
+  "answer": "It describes a plane: all points $(0, y, z)$, with $y$ and $z$ free. Its normal vector points along the $x$ axis. One equation in $\\mathbb R^3$ leaves two free directions. A line leaves only one, so it needs two equations.",
+  "sources": [
+    [
+      "Interactive Linear Algebra (Margalit and Rabinoff)",
+      "https://math.libretexts.org/Bookshelves/Linear_Algebra/Interactive_Linear_Algebra_(Margalit_and_Rabinoff)"
+    ],
+    [
+      "MIT 18.06SC Linear Algebra, lectures for Part 2 onward (Strang)",
+      "https://ocw.mit.edu/18-06SCF11"
+    ]
+  ],
+  "media": null,
+  "activity": {
+    "prompt": "You keep $\\mathbf n$ and change only $c$ in $\\mathbf n \\cdot \\mathbf x = c$. What happens to the line?",
+    "choices": [
+      {
+        "label": "It moves but keeps its direction",
+        "feedback": "Yes. The normal vector fixes the direction, and c decides which of the parallel lines you get."
+      },
+      {
+        "label": "It rotates about the origin",
+        "feedback": "Turning the line would need a different normal vector. Move only the c slider in the second experiment."
+      },
+      {
+        "label": "It gets longer",
+        "feedback": "A line has no ends, so it cannot get longer. Move only the c slider in the second experiment and compare the positions."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 2,
+      "title": "Walk along a line",
+      "mode": "line",
+      "v": [
+        -1,
+        2
+      ],
+      "w": [
+        2,
+        1
+      ],
+      "b": 1,
+      "names": {
+        "v": "p",
+        "w": "d",
+        "b": "t",
+        "sum": "x"
+      },
+      "prompt": "Move $t$ from $-3$ to $3$. Then find a $\\mathbf p$ and $\\mathbf d$ whose line passes through the origin even though $\\mathbf p$ is not zero."
+    },
+    {
+      "section": 4,
+      "title": "An equation and its normal vector",
+      "mode": "normal",
+      "v": [
+        1,
+        2
+      ],
+      "a": 4,
+      "max": 12,
+      "step": 1,
+      "names": {
+        "v": "n",
+        "a": "c"
+      },
+      "prompt": "Drag $\\mathbf n$ and watch the line stay perpendicular to it. Then change only $c$. For which $c$ does the line pass through the origin?"
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "Which point on $\\mathbf x = \\begin{bmatrix} 3 \\\\ 1 \\end{bmatrix} + t\\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix}$ has $t = -2$?",
+      "check": {
+        "labels": [
+          "$x$",
+          "$y$"
+        ],
+        "values": [
+          1,
+          5
+        ]
+      },
+      "hint": "Scale the direction by $-2$ first.",
+      "solution": "$\\begin{bmatrix} 3 - 2 \\\\ 1 + 4 \\end{bmatrix} = \\begin{bmatrix} 1 \\\\ 5 \\end{bmatrix}$"
+    },
+    {
+      "kind": "Solve",
+      "prompt": "The line through $(1, 1)$ and $(4, -1)$ also passes through $(7, y)$. Find $y$.",
+      "check": {
+        "labels": [
+          "$y$"
+        ],
+        "values": [
+          -3
+        ]
+      },
+      "hint": "Write the parametric form. The first component tells you $t$.",
+      "solution": "The direction is $\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}$. We need $1 + 3t = 7$, so $t = 2$. Then $y = 1 - 4 = -3$."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "The line $2x - 5y = c$ passes through $(3, -1)$. Find $c$.",
+      "check": {
+        "labels": [
+          "$c$"
+        ],
+        "values": [
+          11
+        ]
+      },
+      "hint": "$c$ is $\\mathbf n \\cdot \\mathbf p$.",
+      "solution": "$c = 2 \\cdot 3 - 5 \\cdot (-1) = 6 + 5 = 11$."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Find the distance from $(4, 7)$ to the line $5x + 12y = 0$.",
+      "check": {
+        "labels": [
+          "distance"
+        ],
+        "values": [
+          8
+        ]
+      },
+      "hint": "Find $\\mathbf n \\cdot \\mathbf q$ and the length of $\\mathbf n$.",
+      "solution": "$\\frac{|20 + 84 - 0|}{\\sqrt{25 + 144}} = \\frac{104}{13} = 8$."
+    },
+    {
+      "kind": "Calculate in space",
+      "prompt": "The plane through $(2, 1, -1)$ with normal vector $\\begin{bmatrix} 1 \\\\ -3 \\\\ 2 \\end{bmatrix}$ has equation $x - 3y + 2z = c$. Find $c$.",
+      "check": {
+        "labels": [
+          "$c$"
+        ],
+        "values": [
+          -3
+        ]
+      },
+      "hint": "The given point has to satisfy the equation.",
+      "solution": "$c = 2 - 3 - 2 = -3$."
+    },
+    {
+      "kind": "Prove",
+      "prompt": "Let $\\mathbf x$ and $\\mathbf y$ both satisfy $\\mathbf n \\cdot \\mathbf x = c$ and $\\mathbf n \\cdot \\mathbf y = c$ in $\\mathbb R^n$. Prove that $\\mathbf x - \\mathbf y$ is orthogonal to $\\mathbf n$.",
+      "hint": "Calculate $\\mathbf n \\cdot (\\mathbf x - \\mathbf y)$.",
+      "solution": "By the rules of the dot product,\n\n$$\\mathbf n \\cdot (\\mathbf x - \\mathbf y) = \\mathbf n \\cdot \\mathbf x - \\mathbf n \\cdot \\mathbf y = c - c = 0$$\n\nSo $\\mathbf x - \\mathbf y$ is orthogonal to $\\mathbf n$. In words, any walk that stays inside a hyperplane is perpendicular to its normal vector."
+    },
+    {
+      "kind": "Challenge proof",
+      "prompt": "Let $\\mathbf d = \\begin{bmatrix} d_1 \\\\ d_2 \\end{bmatrix}$ be nonzero and let $\\mathbf n = \\begin{bmatrix} -d_2 \\\\ d_1 \\end{bmatrix}$. Prove that the points $\\mathbf p + t\\mathbf d$ are exactly the solutions of $\\mathbf n \\cdot \\mathbf x = \\mathbf n \\cdot \\mathbf p$.",
+      "hint": "Show that each set is contained in the other. The first half is short. For the second half, set $\\mathbf u = \\mathbf x - \\mathbf p$ and find $t$.",
+      "solution": "First, $\\mathbf n \\cdot \\mathbf d = -d_2d_1 + d_1d_2 = 0$.\n\n**Every point of the line is a solution.** For any $t$,\n\n$$\\mathbf n \\cdot (\\mathbf p + t\\mathbf d) = \\mathbf n \\cdot \\mathbf p + t(\\mathbf n \\cdot \\mathbf d) = \\mathbf n \\cdot \\mathbf p$$\n\n**Every solution is a point of the line.** Let $\\mathbf n \\cdot \\mathbf x = \\mathbf n \\cdot \\mathbf p$ and write $\\mathbf u = \\mathbf x - \\mathbf p$. Then $\\mathbf n \\cdot \\mathbf u = 0$, which says $d_1u_2 = d_2u_1$. We need $t$ with $\\mathbf u = t\\mathbf d$.\n\nSince $\\mathbf d \\ne \\mathbf 0$, at least one component is not zero.\n\n- If $d_1 \\ne 0$, let $t = \\frac{u_1}{d_1}$. Then $td_1 = u_1$ and $td_2 = \\frac{d_2u_1}{d_1} = \\frac{d_1u_2}{d_1} = u_2$.\n- If $d_1 = 0$, then $d_2 \\ne 0$, and the equation becomes $0 = d_2u_1$, so $u_1 = 0$. Let $t = \\frac{u_2}{d_2}$. Then $td_1 = 0 = u_1$ and $td_2 = u_2$.\n\nIn both cases $\\mathbf u = t\\mathbf d$, so $\\mathbf x = \\mathbf p + t\\mathbf d$ is on the line.\n\nYou have proved that the two descriptions of a line in the plane always agree."
+    }
+  ]
+}

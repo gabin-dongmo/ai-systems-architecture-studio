@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Study Studio</title>
+<link rel="stylesheet" href="player/katex/katex.min.css">
+<link rel="stylesheet" href="player/studio.css">
+</head>
+<body>
+<div class="wrap" id="loadError" role="alert">
+  <h1>Open your study library</h1>
+  <p>Keep index.html, the player folder and the media folder together. If you downloaded an archive, extract it before you open this page.</p>
+  <p id="loadReason"></p>
+  <noscript>Turn on JavaScript in your browser to open the player.</noscript>
+</div>
+<div id="studio" hidden>
+<header><div class="wrap">
+<div class="spread brandrow">
+<div class="brand" id="brand"></div>
+<div class="flex"><span id="duration" class="small"></span><button class="pill" id="all"><svg width="15" height="16" viewBox="0 0 15 16" aria-hidden="true"><path d="M2 1 L14 8 L2 15Z" fill="currentColor"/></svg>Play all</button></div>
+</div>
+<nav class="headernav" aria-label="Studio">
+<button class="library" id="browse"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3H15M1 8H15M1 13H15"/></svg>Chapters</button>
+<button id="life">Course map</button><button id="walk">System walkthroughs</button><button id="guide">Study guide</button>
+<button id="settings">My progress</button>
+</nav></div></header>
+<main class="wrap">
+<section aria-label="Current chapter">
+<div class="spread toptext"><div id="section" class="eyebrow"></div><div class="small" id="place"></div></div>
+<h1 id="title"></h1>
+<article id="reader" hidden>
+  <div class="spread">
+    <span class="eyebrow" id="readerCount"></span>
+    <span id="readerMode" class="small"></span>
+  </div>
+  <h2 id="readerTitle"></h2>
+  <p id="readerDescription"></p>
+  <div id="readerText"></div>
+  <div id="readerLabs"></div>
+  <div class="readerActions spread">
+    <button id="readerPrev">← Back</button>
+    <button id="readerNext">Continue →</button>
+  </div>
+</article>
+<div id="player" class="player"><video id="video" playsinline preload="auto" aria-label="Narrated lesson"></video>
+<div id="hitareas"></div></div>
+<div class="timeline flex"><span id="elapsed">0:00</span><input type="range" aria-label="Seek in chapter" value="0" min="0" max="100" step="0.1" id="seek"><span id="total"></span>
+<button id="mute" aria-label="Mute" title="Mute"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M15 9Q18 12 15 15M18 6Q24 12 18 18"/></svg></button>
+<button id="screen" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div>
+<div id="voiceBar" hidden>
+  <label for="voice">Local voice</label>
+  <select id="voice"></select>
+  <span id="voiceStatus" class="small"></span>
+</div>
+<div class="controls spread">
+<div class="flex">
+<button id="prev" class="icon prev" aria-label="Previous chapter"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M3 2V14M13 2L4 8L13 14Z" fill="currentColor"/></svg><span>Previous</span></button>
+<button id="start" class="light pill">Play</button>
+<button id="next" class="icon">Next <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M11 2V14M1 2L10 8L1 14Z" fill="currentColor"/></svg></button>
+</div>
+<div class="flex"><select id="speed" aria-label="Playback speed"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
+<label class="flex"><input type="checkbox" id="auto">Autoplay</label></div></div>
+<div id="notice" role="status" hidden><span></span> <button id="retry">Try again</button></div>
+<div id="framebar" class="framebar"><button id="framePrev" aria-label="Previous drawing" title="Previous drawing">←</button><span id="frameCount"></span><select id="framepick" aria-label="Jump to a drawing"></select><button id="frameNext" aria-label="Next drawing" title="Next drawing">→</button><button id="inspect" title="Inspect a drawing while paused">Inspect</button><button id="boardfile" title="Save editable Excalidraw drawing">Excalidraw ↓</button></div>
+<div class="nextline"><div class="spread"><span class="eyebrow" id="upLabel">Up next</span><span class="small" id="complete"></span></div><button id="nextTitle"></button>
+<div class="progress"><div id="bar"></div></div></div>
+</section>
+<section id="right" aria-label="Study tools">
+<nav class="tabs" aria-label="Chapter views"><button data-view="diagram" aria-pressed="true">Diagram</button><button data-view="transcript">Transcript</button><button data-view="practice">Practice</button><button data-view="reading">Sources</button></nav>
+<section id="diagram">
+<div id="readerSections" hidden></div>
+<div id="flowDiagram">
+<p class="hint">Select a step to hear the explanation. Use the arrows below the video to inspect each drawing.</p>
+<div id="outcome"></div><div id="flow"></div><div id="phase"></div>
+<div class="spread designrow"><h3>Design exercise</h3><button id="experimentButton">Experiment →</button></div><div id="exercise"></div><div id="detail"></div></div></section>
+<section id="transcript" hidden><div class="spread small"><span>Jump to a passage</span><button id="vtt">Captions ↓</button></div><div class="cues"></div></section>
+<section id="practice" hidden>
+<div id="activity" hidden>
+  <div class="eyebrow">Try a decision</div>
+  <h3 id="activityPrompt"></h3>
+  <div id="activityChoices" role="group" aria-labelledby="activityPrompt"></div>
+  <p id="activityFeedback" role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+<button id="tryLab"></button><div id="design"><div class="eyebrow">Design exercise</div><h3 id="promptHead"></h3><p id="promptAnswer"></p><label for="waitForMe"><input type="checkbox" id="waitForMe">Pause before the worked answer</label><button class="pill light" id="questionPlay">Listen to the question</button><button id="solutionPlay">Hear the worked answer →</button><hr style="border:0;border-top:1px solid var(--line);margin:1.4rem 0"></div><div id="reflection"><div class="eyebrow">Check your understanding</div><h3 id="question"></h3><div class="small">Try answering aloud before you check your reasoning.</div>
+<details id="solution"><summary>Show a worked answer</summary><p id="sample"></p></details></div>
+<div id="problems" hidden><h3>Practice problems</h3><p class="small">Work on paper first. Open a hint only after you have tried something.</p><div id="problemList"></div></div>
+<div class="box"><label for="note"><b>Notes and questions</b></label><textarea rows="5" id="note" placeholder="Which part would you like to revisit?"></textarea><div class="spread"><span id="local" class="small">Saved in this browser</span><button id="copy">Copy study prompt</button></div><small id="copied" role="status"></small></div></section>
+<section id="reading" hidden><h3>Sources and further reading</h3><div id="refs"></div>
+<div class="box"><h3>Lesson material</h3><div class="downloads"><a id="download" target="_blank" rel="noopener">Open video ↗</a><button id="script">Save transcript</button><button id="drawing">Save Mermaid diagram</button></div></div>
+<p class="small" style="margin-top:12px">Reading, playback and notes work offline. Links to other websites need an internet connection.</p></section>
+</section>
+</main>
+<footer class="wrap footer spread"><span id="tagline"></span><div class="flex"><button id="restart">Restart chapter</button><button id="notes">Export notes</button><button id="backup">Back up progress</button><button id="restore">Restore backup</button></div></footer>
+<input type="file" accept=".json,application/json" hidden id="restoreFile">
+<dialog id="progress" aria-labelledby="progressTitle">
+  <div class="modalhead spread"><h2 id="progressTitle">My progress</h2><button data-close>Close</button></div>
+  <div class="modalbody">
+    <p id="progressSummary"></p>
+    <p id="saveStatus" class="small"></p>
+    <div class="box">
+      <h3>Move your work to another browser</h3>
+      <p>Back up your notes, completed chapters, playback position and settings in a JSON file. The backup stays on your device and leaves out the lesson media.</p>
+      <div class="downloads">
+        <button data-action="backup" class="pill">Back up progress</button>
+        <button data-action="restore">Restore backup</button>
+        <button data-action="notes">Export notes</button>
+      </div>
+    </div>
+    <p id="restoreStatus" role="status"></p>
+    <div id="restoreReview" hidden>
+      <p id="backupDetails"></p>
+      <p>This replaces your current notes and progress. Back up your work first if you’d like to keep it.</p>
+      <div class="downloads"><button class="pill" id="confirmRestore">Restore this backup</button><button id="cancelRestore">Cancel</button></div>
+    </div>
+    <button id="undoRestore" hidden>Undo restore</button>
+  </div>
+</dialog>
+<dialog id="viewer" aria-label="Inspect the drawing">
+<div class="spread viewnav"><button id="backward" aria-label="Previous drawing">←</button><b id="viewTitle"></b><button id="forward" aria-label="Next drawing">→</button><button id="magnify">Zoom in</button><button data-close>Close</button></div>
+<div id="viewStep" class="small"></div>
+<div id="viewport"><div id="whiteboard"><canvas id="sheet" role="img" width="0" height="0"></canvas><div id="marks"></div></div></div>
+<div id="inspection" aria-live="polite"></div>
+<div class="spread lower"><span class="small">Select a component or use ← and → to move between drawings.</span><button id="explain">Hear this passage →</button></div>
+</dialog>
+<dialog id="experiment" aria-label="Interactive experiment">
+  <div class="modalhead"><div class="spread"><div id="trialTag" class="eyebrow"></div><button data-close>Close</button></div><h2 id="trialTitle"></h2></div>
+  <div class="modalbody">
+    <p id="hypothesis"></p>
+    <div class="inputs"><div class="knob"><label for="variable" id="quantity"></label><select id="variable"></select></div><div class="flex"><button id="resetVar">Reset</button><button id="trialZoom">Zoom in</button><button id="labfile">Excalidraw ↓</button></div></div>
+    <div id="resultArea"><div id="sketch"></div></div>
+    <div class="spread" style="gap:7px;flex-wrap:wrap;margin-top:12px"><span id="trialStatus" class="small" role="status"></span><button id="trialQuestion">Copy study prompt</button></div>
+    <div id="compare" aria-live="polite"></div>
+    <details id="explanation"><summary>Explain the result</summary><p></p></details>
+    <p class="small">The inputs and outcomes in this exercise are illustrative. See Sources in the lesson for background.</p>
+  </div>
+</dialog>
+<dialog id="library" aria-label="Browse chapters"><div class="modalhead"><div class="spread"><h2>Chapters</h2><button data-close>Close</button></div><input type="search" id="find" placeholder="Search by topic, component, or chapter number" aria-label="Search chapters"><div id="matches" class="small"></div></div><div class="modalbody"></div></dialog>
+<dialog id="cases" aria-label="Study cases"><div class="modalhead"><div class="spread"><h2 id="caseTitle"></h2><button data-close>Close</button></div><select id="casepick" aria-label="Select a case"></select></div><div class="modalbody" id="casebody"></div></dialog>
+<dialog id="info" aria-label="Study guide"><div class="modalhead spread"><h2>Study guide</h2><button data-close>Close</button></div><div class="modalbody"></div></dialog>
+</div>
+<script src="player/library.js"></script>
+<script src="player/katex/katex.min.js"></script>
+<script src="player/math.js"></script>
+<script src="player/studio.js"></script>
+</body>
+</html>
