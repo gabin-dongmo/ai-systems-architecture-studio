@@ -61,28 +61,29 @@ function sayMath(tex) {
       ' the vector ' + rows.map(row => row[0]).join(', ') + '\u0001 ' :
       ' the matrix with rows ' + rows.map(row => row.join(', ')).join('; ') + '\u0001 ';
   });
+  s = s.replace(/\\rVert\s*\\lVert/g, '\\rVert \\times \\lVert').replace(/\\cdot\s*(?=\(?\\mathbf|the vector)/g, ' dot ').replace(/\|([^|]+)\|/g, ' the absolute value of $1 ');
   s = s.replace(/\\(?:text|mathbf|mathrm|operatorname|mathbb)\s*\{([^{}]*)\}/g, ' $1 ')
     .replace(/\\(?:mathbf|mathbb)\s*(\w)/g, ' $1 ')
     .replace(/\\sqrt\{([^{}]*)\}/g, ' the square root of $1 ')
     .replace(/\\[td]?frac\{([^{}]*)\}\{([^{}]*)\}/g, ' $1 over $2 ')
     .replace(/\b(R)\s*\^\s*\{?(\w+)\}?/g, '$1 $2')
-    .replace(/\^\s*\{?2\}?/g, ' squared ').replace(/\^\s*\{?(\w+)\}?/g, ' to the power $1 ')
-    .replace(/_\s*\{?(\w+)\}?/g, ' $1 ');
-  const words = {vec:' ', neq:'is not equal to', ne:'is not equal to', in:'in', notin:'is not in', cdot:'times', times:'times',
+    .replace(/\^\s*(?:\{2\}|2)/g, ' squared ').replace(/\^\s*(?:\{(\w+)\}|(\w))/g, ' to the power $1$2 ')
+    .replace(/_\s*(?:\{(\w+)\}|(\w))/g, ' $1$2 ');
+  const words = {theta:'theta', cos:'cosine of', perp:'is perpendicular to', vec:' ', neq:'is not equal to', ne:'is not equal to', in:'in', notin:'is not in', cdot:'times', times:'times',
     dots:'and so on', cdots:'and so on', ldots:'and so on', vdots:'and so on', subseteq:'is contained in',
     iff:'if and only if', implies:'implies', quad:', ', qquad:', ', le:'is at most', ge:'is at least', mid:'such that',
-    lVert:'the length of', rVert:' ', to:'to'};
+    lVert:'the length of', rVert:', ', to:'to'};
   s = s.replace(/\\(left|right|big|Big|bigl|bigr)\b/g, ' ')
     .replace(/\\([A-Za-z]+)/g, (_, name) => ' ' + (words[name] ?? name) + ' ')
     .replace(/\\\\/g, ', ').replace(/&/g, ' ').replace(/\\[{}]/g, ' ').replace(/\\[,;:! ]/g, ' ').replace(/[{}]/g, ' ')
     .replace(/=/g, ' equals ').replace(/\+/g, ' plus ')
     .replace(/(^|[,(;]|equals|plus|times|vector|over)\s*[-−]\s*/g, '$1 negative ').replace(/[-−]/g, ' minus ')
     .replace(/(\d)\s*\//g, '$1 over ');
-  return s.replace(/([\w)])\s+(?=the vector|the matrix)/g, (all, last, at) => /(equals|plus|minus|negative|times)$/.test(s.slice(0, at + 1)) ? all : last + ' times ')
+  return s.replace(/([\w)])\s+(?=the vector|the matrix)/g, (all, last, at) => /(equals|plus|minus|negative|times|dot)$/.test(s.slice(0, at + 1)) ? all : last + ' times ')
     .replace(/\u0001/g, ',').replace(/\s+/g, ' ').replace(/ ([,.;])/g, '$1').replace(/,\s*(?=[,.])/g, '').trim().replace(/,$/, '');
 }
 function say(text) {
-  return text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex, at) => ' ' + sayMath(tex) + (/^\s*[a-z]/.test(text.slice(at + _.length)) ? ', ' : '. '))
+  return text.replace(/^- .*[^.:?!\n]$/gm, '$&.').replace(/\$\$([\s\S]+?)\$\$/g, (_, tex, at) => ' ' + sayMath(tex) + (/^\s*[a-z]/.test(text.slice(at + _.length)) ? ', ' : '. '))
     .replace(/\$((?:\\.|[^$\\])+)\$/g, (_, tex) => sayMath(tex))
     .replace(/\*\*?|^- /gm, '').replace(/\\\$/g, '$').replace(/\s+/g, ' ').replace(/ ([,.;?!])/g, '$1').trim();
 }
@@ -97,6 +98,7 @@ function lab(config) {
   const X = x => size / 2 + x * unit, Y = y => size / 2 - y * unit;
   const start = () => ({v:[...config.v], w:config.w ? [...config.w] : null, a:config.a ?? 1, b:config.b ?? 1});
   let now = start();
+  const mode = config.mode || 'combine', names = {v:'v', w:'w', a:'a', b:'b', sum:'sum', ...config.names};
   const uid = 'lab' + (++serial);
   const root = el('section', null, 'lab');
   root.setAttribute('aria-label', 'Experiment. ' + config.title);
@@ -137,7 +139,7 @@ function lab(config) {
   const handles = {};
   for (const name of config.lock ? [] : ['v', 'w']) {
     if (!now[name]) continue;
-    const handle = handles[name] = make('circle', {r:15, class:'handle ' + name, tabindex:0, role:'slider', 'aria-label':'Tip of ' + name}, svg);
+    const handle = handles[name] = make('circle', {r:15, class:'handle ' + name, tabindex:0, role:'slider', 'aria-label':'Tip of ' + names[name]}, svg);
     const move = point => {
       now[name] = point.map(x => Math.max(-range + 1, Math.min(range - 1, Math.round(x * 2) / 2)));
       update();
@@ -164,10 +166,10 @@ function lab(config) {
   for (const name of ['a', 'b']) {
     if (config[name] == null) continue;
     const label = el('label', null, 'coefficient'), input = el('input'), value = el('output');
-    Object.assign(input, {type:'range', min:-3, max:3, step:.5});
-    input.setAttribute('aria-label', 'Coefficient ' + name);
+    Object.assign(input, {type:'range', min:-(config.max ?? 3), max:config.max ?? 3, step:config.step ?? .5});
+    input.setAttribute('aria-label', names[name] === name ? 'Coefficient ' + name : names[name]);
     input.oninput = () => { now[name] = Number(input.value); update(); };
-    label.append(math(name), input, value);
+    label.append(math(names[name]), input, value);
     side.append(label);
     sliders[name] = {input, value};
   }
@@ -192,12 +194,69 @@ function lab(config) {
     make('text', {x:X(at[0]) + 27 * at[0] / length, y:Y(at[1]) - 27 * at[1] / length + 5, 'text-anchor':'middle',
       class:'tag ' + kind}, drawing).textContent = text;
   }
+  function syncControls() {
+    for (const [name, handle] of Object.entries(handles)) {
+      handle.setAttribute('cx', X(now[name][0]));
+      handle.setAttribute('cy', Y(now[name][1]));
+      handle.setAttribute('aria-valuenow', now[name][0]);
+      handle.setAttribute('aria-valuetext', now[name].map(fmt).join(', '));
+    }
+    for (const [name, {input, value}] of Object.entries(sliders)) {
+      input.value = now[name];
+      value.textContent = fmt(now[name]);
+    }
+  }
+  function through(point, direction) {
+    const length = Math.hypot(...direction);
+    if (!length) return;
+    const end = k => point.map((x, i) => x + k * direction[i] / length);
+    const [p, q] = [end(-25), end(25)];
+    make('line', {x1:X(p[0]), y1:Y(p[1]), x2:X(q[0]), y2:Y(q[1]), class:'spanline'}, spanLayer);
+  }
+  const signed = x => x < 0 ? '(' + fmt(x) + ')' : fmt(x);
+  // Compare the angle of two vectors and drop w onto the line through v.
+  function updateDot(v, w) {
+    const dot = v[0] * w[0] + v[1] * w[1], square = v[0] ** 2 + v[1] ** 2, zero = !square || !Math.hypot(...w);
+    if (square) {
+      const foot = v.map(x => x * dot / square);
+      through([0, 0], v);
+      make('line', {x1:X(w[0]), y1:Y(w[1]), x2:X(foot[0]), y2:Y(foot[1]), class:'legs'}, drawing);
+      arrow([0, 0], v, 'v');
+      arrow([0, 0], foot, 'sum');
+    } else arrow([0, 0], v, 'v');
+    arrow([0, 0], w, 'w');
+    tag(v, names.v, 'v');
+    tag(w, names.w, 'w');
+    syncControls();
+    readout.replaceChildren(math(`\\mathbf v \\cdot \\mathbf w = ${signed(v[0])}\\cdot${signed(w[0])} + ${signed(v[1])}\\cdot${signed(w[1])} = ${fmt(dot)}`, true));
+    // Compute the angle from both products, so that right angles come out exact.
+    const angle = Math.atan2(Math.abs(v[0] * w[1] - v[1] * w[0]), dot) * 180 / Math.PI;
+    message.textContent = zero ? 'A zero vector has no direction, so there is no angle.' :
+      'Angle ' + (Math.round(angle * 10) / 10) + '°. ' + (dot > 0 ? 'Less than a right angle.' : dot < 0 ? 'More than a right angle.' : 'The vectors are perpendicular.');
+  }
+  // Draw every point x with n · x = c.
+  function updateNormal(n, c) {
+    const square = n[0] ** 2 + n[1] ** 2;
+    if (square) through(n.map(x => x * c / square), [-n[1], n[0]]);
+    arrow([0, 0], n, 'v');
+    tag(n, names.v, 'v');
+    syncControls();
+    const term = (x, name) => (x === 1 ? '' : x === -1 ? '-' : fmt(x)) + name;
+    const left = !n[0] && !n[1] ? '0' : !n[0] ? term(n[1], 'y') : !n[1] ? term(n[0], 'x') :
+      term(n[0], 'x') + (n[1] < 0 ? ' - ' : ' + ') + term(Math.abs(n[1]), 'y');
+    readout.replaceChildren(math(left + ' = ' + fmt(c), true));
+    message.textContent = square ? (c === 0 ? 'The line passes through the origin.' : '') :
+      c === 0 ? 'Every point satisfies 0 = 0, so this is not a line.' : 'No point satisfies this equation.';
+  }
   function update() {
     const {v, w, a, b} = now, origin = [0, 0];
     const av = v.map(x => a * x), bw = w && w.map(x => b * x), sum = w ? av.map((x, i) => x + bw[i]) : av;
     const scaled = !!sliders.a || !!sliders.b;
     drawing.replaceChildren();
     spanLayer.replaceChildren();
+    if (mode === 'dot') return updateDot(v, w);
+    if (mode === 'normal') return updateNormal(v, a);
+    if (mode === 'line') through(v, w);
     if (config.span && w) {
       const parallel = Math.abs(v[0] * w[1] - v[1] * w[0]) < 1e-9, along = Math.hypot(...v) ? v : w;
       if (!parallel) make('rect', {width:size, height:size, class:'spanplane'}, spanLayer);
@@ -219,23 +278,14 @@ function lab(config) {
     } else if (scaled) arrow(origin, av, 'sum');
     arrow(origin, v, 'v');
     if (w) arrow(origin, w, 'w');
-    tag(v, 'v', 'v');
-    if (w) tag(w, 'w', 'w');
+    tag(v, names.v, 'v');
+    if (w) tag(w, names.w, 'w');
     if (w || scaled) {
       const same = other => other && Math.hypot(sum[0] - other[0], sum[1] - other[1]) < .3;
-      if (!same(v) && !same(w)) tag(sum, w ? 'sum' : 'result', 'sum');
+      if (!same(v) && !same(w)) tag(sum, w ? names.sum : 'result', 'sum');
     }
-    for (const [name, handle] of Object.entries(handles)) {
-      handle.setAttribute('cx', X(now[name][0]));
-      handle.setAttribute('cy', Y(now[name][1]));
-      handle.setAttribute('aria-valuenow', now[name][0]);
-      handle.setAttribute('aria-valuetext', now[name].map(fmt).join(', '));
-    }
-    for (const [name, {input, value}] of Object.entries(sliders)) {
-      input.value = now[name];
-      value.textContent = fmt(now[name]);
-    }
-    const coefficient = (name, x) => sliders[name] ? (x < 0 ? '(' + fmt(x) + ')' : fmt(x)) : '';
+    syncControls();
+    const coefficient = (name, x) => sliders[name] ? signed(x) : '';
     const tex = !w && !scaled ? '\\mathbf v = ' + vec(v) :
       coefficient('a', a) + vec(v) + (w ? ' + ' + coefficient('b', b) + vec(w) : '') + ' = ' + vec(sum);
     readout.replaceChildren(math(tex, true));

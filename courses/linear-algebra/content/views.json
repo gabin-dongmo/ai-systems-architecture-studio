@@ -11,7 +11,9 @@
         "title": "Part 1 · Vectors in the plane and beyond",
         "refs": [
           "1.1",
-          "1.2"
+          "1.2",
+          "1.3",
+          "1.4"
         ],
         "text": "Start with pictures and numbers. Proofs appear from the first lesson, in small doses.\n\n- 1.1 Vectors: arrows and lists of numbers\n- 1.2 Linear combinations and span\n- 1.3 Dot products, length and angle\n- 1.4 Lines, planes and hyperplanes\n\n**Checkpoint.** You can move between a picture, a calculation and a sentence that describes both."
       },

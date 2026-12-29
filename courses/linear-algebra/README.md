@@ -2,7 +2,7 @@
 
 A self-study course that starts from zero and aims at the linear algebra a mathematics student knows at the end of a bachelor's degree, including the proofs. Open [index.html](index.html) in a browser. Keep the folders together. It works offline.
 
-**Ready now:** 1.1 Vectors and 1.2 Linear combinations and span. The full path has 54 lessons in ten parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
+**Ready now:** all of Part 1. That covers vectors, linear combinations and span, dot products, and lines and planes. The full path has 54 lessons in ten parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
 
 | Part | Subject |
 | --- | --- |

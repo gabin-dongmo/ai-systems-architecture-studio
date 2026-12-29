@@ -268,8 +268,10 @@ def exercises(meta: Record, row: Record, sections: int) -> None:
             and numbers(item.get("v"), 2)
             and all(numbers(item[k], 2) for k in ("w", "target") if k in item)
             and all(numbers([item[k]], 1) for k in ("a", "b") if k in item)
-            and ("b" not in item or "w" in item),
-            "Give each lab a section number, title, prompt and vector v. Check w, a, b and target.",
+            and ("b" not in item or "w" in item)
+            and item.get("mode", "combine") in ("combine", "dot", "line", "normal")
+            and (item.get("mode") not in ("dot", "line") or "w" in item),
+            "Give each lab a section number, title, prompt and vector v. Check w, a, b, target and mode.",
         )
     problems = meta.get("problems", [])
     ensure(isinstance(problems, list), "Use an array of problems.")
