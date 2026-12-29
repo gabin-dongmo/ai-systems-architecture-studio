@@ -1,0 +1,141 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Vectors in the plane and beyond",
+  "topics": "linear combination, coefficient, span, system of equations, linear dependence, set equality, proof",
+  "question": "Can two vectors in $\\mathbb R^2$ have a span that is a line *not* passing through the origin?",
+  "answer": "No. Every span contains $\\mathbf 0$, because $0\\mathbf v + 0\\mathbf w = \\mathbf 0$. A line that misses the origin does not contain $\\mathbf 0$, so it cannot be a span.",
+  "sources": [
+    [
+      "Interactive Linear Algebra, Vector Equations and Spans (Margalit and Rabinoff)",
+      "https://textbooks.math.gatech.edu/ila/spans.html"
+    ],
+    [
+      "Linear combinations, span, and basis vectors (3Blue1Brown)",
+      "https://www.3blue1brown.com/lessons/span/"
+    ],
+    [
+      "Linear Algebra Done Right, free fourth edition (Axler), for later parts",
+      "https://linear.axler.net/"
+    ]
+  ],
+  "media": null,
+  "activity": {
+    "prompt": "What is the span of $\\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}$ and $\\begin{bmatrix} -3 \\\\ -6 \\end{bmatrix}$?",
+    "choices": [
+      {
+        "label": "The whole plane",
+        "feedback": "Compare the two vectors. The second is −3 times the first, so both arrows lie on one line."
+      },
+      {
+        "label": "A line through the origin",
+        "feedback": "Yes. The second vector is −3 times the first, so it adds nothing new. The span is all multiples of the first."
+      },
+      {
+        "label": "Just the two vectors",
+        "feedback": "The span contains every combination, including fractions and negatives of each vector. That is infinitely many vectors here."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 3,
+      "title": "Reach the target",
+      "v": [
+        2,
+        1
+      ],
+      "w": [
+        -1,
+        1
+      ],
+      "a": 1,
+      "b": 1,
+      "target": [
+        4,
+        -1
+      ],
+      "lock": true,
+      "prompt": "Choose $a$ and $b$ so that $a\\mathbf v + b\\mathbf w$ lands on the target. Try changing one slider at a time."
+    },
+    {
+      "section": 6,
+      "title": "Plane, line or point",
+      "v": [
+        2,
+        1
+      ],
+      "w": [
+        -1,
+        2
+      ],
+      "a": 1,
+      "b": 1,
+      "span": true,
+      "prompt": "Drag $\\mathbf v$ and $\\mathbf w$ until the span collapses to a line. Then move the sliders. Can the sum leave that line?"
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "Find $a$ and $b$ with $a\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix} + b\\begin{bmatrix} 2 \\\\ -1 \\end{bmatrix} = \\begin{bmatrix} 7 \\\\ 1 \\end{bmatrix}$.",
+      "check": {
+        "labels": [
+          "$a$",
+          "$b$"
+        ],
+        "values": [
+          3,
+          2
+        ]
+      },
+      "hint": "Write one equation for each component. Subtract the second from the first.",
+      "solution": "The equations are $a + 2b = 7$ and $a - b = 1$. Subtracting gives $3b = 6$, so $b = 2$ and $a = 3$. Check: $3 + 4 = 7$ and $3 - 2 = 1$."
+    },
+    {
+      "kind": "Decide",
+      "prompt": "Is $\\begin{bmatrix} 3 \\\\ 5 \\end{bmatrix}$ in $\\operatorname{span}\\left\\{\\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}\\right\\}$? Give a reason.",
+      "hint": "The span of one vector is the set of its multiples. Which multiple would you need?",
+      "solution": "No. We would need a scalar $c$ with $c = 3$ and $2c = 5$. The first equation forces $c = 3$, and then $2c = 6 \\ne 5$. No scalar works."
+    },
+    {
+      "kind": "Solve",
+      "prompt": "For which $k$ is $\\begin{bmatrix} k \\\\ 6 \\end{bmatrix}$ in $\\operatorname{span}\\left\\{\\begin{bmatrix} 2 \\\\ 3 \\end{bmatrix}\\right\\}$?",
+      "check": {
+        "labels": [
+          "$k$"
+        ],
+        "values": [
+          4
+        ]
+      },
+      "hint": "Use the second component to find the scalar.",
+      "solution": "We need $c$ with $2c = k$ and $3c = 6$. So $c = 2$ and $k = 4$."
+    },
+    {
+      "kind": "Interpret",
+      "prompt": "The span of $\\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}$ and $\\begin{bmatrix} -2 \\\\ -4 \\end{bmatrix}$ is a line. Which $y$ puts $\\begin{bmatrix} 3 \\\\ y \\end{bmatrix}$ on it?",
+      "check": {
+        "labels": [
+          "$y$"
+        ],
+        "values": [
+          6
+        ]
+      },
+      "hint": "The second vector is a multiple of the first, so you can ignore it.",
+      "solution": "Since the second vector is $-2$ times the first, the span is all multiples of the first. Those have the form $c, 2c$. With $c = 3$ we get $y = 6$."
+    },
+    {
+      "kind": "Prove",
+      "prompt": "Let $\\mathbf u_1$ and $\\mathbf u_2$ both be in $\\operatorname{span}\\{\\mathbf v, \\mathbf w\\}$. Prove that $\\mathbf u_1 + \\mathbf u_2$ is in it too.",
+      "hint": "Write down what it means for $\\mathbf u_1$ to be in the span. Use different letters for the coefficients of $\\mathbf u_2$.",
+      "solution": "By the definition of span, there are scalars $a, b, c, d$ with $\\mathbf u_1 = a\\mathbf v + b\\mathbf w$ and $\\mathbf u_2 = c\\mathbf v + d\\mathbf w$. Then\n\n$$\\mathbf u_1 + \\mathbf u_2 = (a + c)\\mathbf v + (b + d)\\mathbf w$$\n\nThis is a linear combination of $\\mathbf v$ and $\\mathbf w$, so it is in the span.\n\nA common slip is to use $a$ and $b$ for both vectors. That would only prove the claim when $\\mathbf u_1 = \\mathbf u_2$. This property, together with the same one for scaling, will define a *subspace* in Part 5."
+    },
+    {
+      "kind": "Challenge proof",
+      "prompt": "Prove that $\\begin{bmatrix} a \\\\ b \\end{bmatrix}$ and $\\begin{bmatrix} c \\\\ d \\end{bmatrix}$ span $\\mathbb R^2$ exactly when $ad - bc \\ne 0$. This takes two arguments: one for each direction.",
+      "hint": "If $ad - bc \\ne 0$, solve $sa + tc = x$ and $sb + td = y$ for $s$ and $t$.\n\nIf $ad - bc = 0$, find one vector that cannot be reached. When $\\begin{bmatrix} a \\\\ b \\end{bmatrix} \\ne \\mathbf 0$, work out $ay - bx$ for a vector in the span, then test $\\begin{bmatrix} -b \\\\ a \\end{bmatrix}$.",
+      "solution": "**If $ad - bc \\ne 0$, they span.** Take any $x$ and $y$ and set\n\n$$s = \\frac{dx - cy}{ad - bc} \\qquad t = \\frac{ay - bx}{ad - bc}$$\n\nThen $sa + tc = \\frac{adx - acy + acy - bcx}{ad - bc} = x$ and $sb + td = \\frac{bdx - bcy + ady - bdx}{ad - bc} = y$. So every vector is reached.\n\n**If $ad - bc = 0$, they do not span.** Consider two cases.\n\nFirst, suppose $a$ and $b$ are not both zero. Let $x, y$ be the components of a vector in the span, so $x = sa + tc$ and $y = sb + td$. Then\n\n$$ay - bx = a(sb + td) - b(sa + tc) = t(ad - bc) = 0$$\n\nSo every vector in the span satisfies $ay - bx = 0$. For the vector with components $-b, a$, the left side is $a^2 + b^2$, which is positive. That vector is not in the span.\n\nSecond, suppose $a = b = 0$. The span is only the multiples of the other vector. That is a line or a point, not all of $\\mathbb R^2$.\n\nThe number $ad - bc$ is the **determinant**. It returns in Part 7, where this result becomes a special case of a general theorem. If you found only one direction, that is good progress. Come back to the other in a few days."
+    }
+  ]
+}

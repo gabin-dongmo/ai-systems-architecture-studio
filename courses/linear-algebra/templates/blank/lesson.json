@@ -1,0 +1,25 @@
+{
+  "format": "simple",
+  "subject": "Everyday physics",
+  "question": "What else would you hold steady to repeat this experiment?",
+  "answer": "Keep the pencil upright on the same surface. Use the same light and keep its horizontal distance from the pencil fixed.",
+  "sources": [],
+  "media": null,
+  "activity": {
+    "prompt": "Raise the lamp without moving the pencil. Where does the tip of the shadow move?",
+    "choices": [
+      {
+        "label": "Toward the pencil",
+        "feedback": "Yes. The ray through the pencil’s tip now hits the table sooner. Compare the two marks."
+      },
+      {
+        "label": "Away from the pencil",
+        "feedback": "Try lowering the lamp to make the shadow longer. Then raise it and watch the tip move back."
+      },
+      {
+        "label": "It stays still",
+        "feedback": "The base stays put. Watch the other end of the shadow as you change the light’s height."
+      }
+    ]
+  }
+}

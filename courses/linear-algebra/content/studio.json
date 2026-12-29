@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "studio-2de25887cb66",
+  "title": "Linear Algebra Studio",
+  "lessons": [
+    "1.1",
+    "1.2"
+  ],
+  "tagline": "From a first vector to a bachelor's-level command of linear algebra, proofs included."
+}
