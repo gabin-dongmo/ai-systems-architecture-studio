@@ -1,0 +1,270 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · The agent loop",
+  "media": null,
+  "topics": "model call, stateless, token, tool call, JSON Schema, agent loop, harness, stop reason, step limit, approval gate",
+  "question": "A colleague says: \"The agent deleted the test database.\" Which component actually did it, and where would you add the protection?",
+  "answer": "Your code did it. The model proposed a call, and the harness ran it. Protect the place where the call runs: offer no delete tool, use credentials that cannot delete, or require approval for that exact action. A sentence in the prompt can help, but it is not a control.",
+  "sources": [
+    [
+      "Building effective agents (Anthropic)",
+      "https://www.anthropic.com/engineering/building-effective-agents"
+    ],
+    [
+      "Writing effective tools for agents (Anthropic)",
+      "https://www.anthropic.com/engineering/writing-tools-for-agents"
+    ],
+    [
+      "AI Systems Architecture Studio, complete library with lessons 04.1 to 04.7 (Nnenna Ndukwe)",
+      "https://github.com/nnennandukwe/ai-systems-architecture-studio"
+    ],
+    [
+      "Microsoft Agent Framework 1.0, for the same ideas in .NET",
+      "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/"
+    ]
+  ],
+  "activity": {
+    "prompt": "An agent must never refund more than $100 without a manager. Where do you put that rule?",
+    "choices": [
+      {
+        "label": "In the system prompt, in capital letters",
+        "feedback": "The model will usually follow it. Usually is not enough when a mistake costs money, and text from a customer could talk the model out of it."
+      },
+      {
+        "label": "In the refund tool's description",
+        "feedback": "Good as a hint, so the model asks for approval early. It is still text that the model may ignore."
+      },
+      {
+        "label": "In the code that runs the refund",
+        "feedback": "Yes. Check the amount where the refund happens. Add the hint to the description as well, so the model plans for it."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 5,
+      "kind": "trace",
+      "title": "Who acts next?",
+      "prompt": "Pick a run and step through it. The token counts are illustrative.",
+      "scenarios": [
+        {
+          "name": "Everything works",
+          "events": [
+            {
+              "who": "user",
+              "title": "ask a question",
+              "body": "Why is checkout failing?"
+            },
+            {
+              "who": "model",
+              "title": "proposes a tool call",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 800
+            },
+            {
+              "who": "code",
+              "title": "checks the input, runs the function and returns the result",
+              "body": "14:02 checkout: missing setting PAYMENT_URL (312 times)",
+              "ask": {
+                "question": "The model has proposed a call to `get_recent_errors`. What happens next?",
+                "choices": [
+                  {
+                    "label": "The model reads the log service",
+                    "feedback": "The model has no connection to your log service. It can only produce a message."
+                  },
+                  {
+                    "label": "Your code decides whether to run the function",
+                    "feedback": "Yes. The proposal is only data until your code acts on it."
+                  },
+                  {
+                    "label": "The user sees the errors",
+                    "feedback": "The user sees nothing yet. The result goes back to the model first."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "model",
+              "title": "proposes another call",
+              "body": "get_recent_deploys { \"service\": \"checkout\" }",
+              "sent": 950,
+              "ask": {
+                "question": "The next request goes to the model. What does it contain?",
+                "choices": [
+                  {
+                    "label": "Only the new error message",
+                    "feedback": "The model keeps no memory between calls. With only the error, it would not know the question."
+                  },
+                  {
+                    "label": "The question, the first proposal, the result and the tool descriptions",
+                    "feedback": "Yes. Everything is sent again, which is why the token count grows."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "code",
+              "title": "runs the function and returns the result",
+              "body": "13:58 release 412: renamed PAYMENT_URL to PAYMENTS_BASE_URL"
+            },
+            {
+              "who": "model",
+              "title": "answers",
+              "body": "Likely cause: release 412. It renamed PAYMENT_URL, and checkout still reads the old name.",
+              "sent": 1100
+            }
+          ]
+        },
+        {
+          "name": "A tool fails",
+          "events": [
+            {
+              "who": "user",
+              "title": "ask a question",
+              "body": "Why is checkout failing?"
+            },
+            {
+              "who": "model",
+              "title": "proposes a tool call",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 800
+            },
+            {
+              "who": "code",
+              "title": "catches the exception and returns it as an error result",
+              "body": "ERROR log service timed out",
+              "ask": {
+                "question": "The log service times out. What should your code do?",
+                "choices": [
+                  {
+                    "label": "Let the exception end the program",
+                    "feedback": "That loses the run. The model could have tried another source or explained the gap."
+                  },
+                  {
+                    "label": "Return an empty result",
+                    "feedback": "Dangerous. An empty result means there were no errors. The model may then report that checkout is healthy."
+                  },
+                  {
+                    "label": "Return a result marked as an error",
+                    "feedback": "Yes. The model learns that the read failed, which is different from finding nothing."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "model",
+              "title": "answers with what it knows",
+              "body": "I could not read the error log (log service timed out), so I cannot name a cause yet.",
+              "sent": 920
+            }
+          ]
+        },
+        {
+          "name": "The model will not stop",
+          "events": [
+            {
+              "who": "user",
+              "title": "ask a question",
+              "body": "Why is checkout failing?"
+            },
+            {
+              "who": "model",
+              "title": "proposes a tool call",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 800
+            },
+            {
+              "who": "code",
+              "title": "returns the result",
+              "body": "14:02 checkout: missing setting PAYMENT_URL (312 times)"
+            },
+            {
+              "who": "model",
+              "title": "proposes the same call again",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 950
+            },
+            {
+              "who": "code",
+              "title": "returns the same result",
+              "body": "14:02 checkout: missing setting PAYMENT_URL (312 times)"
+            },
+            {
+              "who": "model",
+              "title": "proposes the same call again",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 1100
+            },
+            {
+              "who": "code",
+              "title": "returns the same result",
+              "body": "14:02 checkout: missing setting PAYMENT_URL (312 times)"
+            },
+            {
+              "who": "code",
+              "title": "stops the run: the step limit is 3",
+              "body": "status: stopped\nreason: step limit",
+              "ask": {
+                "question": "Three identical calls so far. What will end this run?",
+                "choices": [
+                  {
+                    "label": "The model will notice and stop",
+                    "feedback": "It might. A design cannot depend on that."
+                  },
+                  {
+                    "label": "A sentence in the prompt that says to stop after three calls",
+                    "feedback": "It makes stopping more likely, but it guarantees nothing."
+                  },
+                  {
+                    "label": "A limit in your loop",
+                    "feedback": "Yes. The limit is ordinary code, so it always holds."
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Predict",
+      "prompt": "A tool finds no matching rows, so it returns an empty string. In another run the database is down, and the same tool also returns an empty string. What goes wrong, and how do you fix it?",
+      "hint": "What would you conclude if someone handed you an empty error log?",
+      "solution": "The model cannot tell \"nothing found\" from \"could not look\". It may report that there are no errors while the database is down.\n\nReturn different results: `No errors in the last hour.` for the first, and a result marked as an error, with the reason, for the second."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Instructions, tool descriptions and the question take 1,200 tokens. Each step adds 400 tokens of proposals and results. How many input tokens does a run of 5 model calls send in total?",
+      "check": {
+        "labels": [
+          "Input tokens"
+        ],
+        "values": [
+          10000
+        ]
+      },
+      "hint": "The first call sends 1,200 and the second sends 1,600. Write out all five and add them.",
+      "solution": "The calls send 1,200, 1,600, 2,000, 2,400 and 2,800. The total is **10,000**. With no growth it would be 6,000. The extra 4,000 is the history being sent again."
+    },
+    {
+      "kind": "Find the bug",
+      "prompt": "This loop works in a demo. Find three problems that would hurt in production.\n\n```js\nwhile (true) {\n  const reply = await model({ messages, tools });\n  if (reply.stop_reason !== 'tool_use') return reply;\n  const call = reply.content.find(b => b.type === 'tool_use');\n  const output = await tools[call.name].run(call.input);\n  messages.push({ role: 'user', content: output });\n}\n```",
+      "hint": "Consider when it ends, what it does with two proposals in one reply, and what is missing from `messages`.",
+      "solution": "There are at least five:\n\n- `while (true)` has no limit on steps, time or cost.\n- The model's own reply is never added to `messages`, so the next call shows a result without the request that caused it.\n- `find` takes only the first call. A reply can contain several, and each needs a result with its own `id`.\n- An unknown tool name or an exception ends the whole run.\n- The caller cannot tell a finished answer from one that was cut off, because both return in the same way."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Complete `labs/1.1/exercise.mjs` until `node labs/1.1/check.mjs` passes. Then explain why the check insists that a reply of `'maybe later'` must not count as approval.",
+      "hint": "Put the check after the input is validated and before the tool runs. Return an error result when approval is missing.",
+      "solution": "```js\nif (tool.needsApproval && (await approve({ name, input })) !== true) {\n  return reply('A person declined this action. Do not try it again.', true);\n}\n```\n\nIn JavaScript a non-empty string is truthy, so `if (await approve(...))` would treat `'maybe later'` as a yes. An approval gate should **fail closed**: anything other than a clear yes means no."
+    },
+    {
+      "kind": "Design",
+      "prompt": "Choose a repetitive investigation from your own work, such as a failed build or a customer complaint. List three read-only tools an agent would need. For each, write the name, one sentence of description and the inputs. Which existing permission would you have to restrict first?",
+      "hint": "Name tools after the question they answer, not after the system behind them.",
+      "solution": "There is no single answer. Check yours against these points:\n\n- Could a new colleague choose the right tool from the description alone?\n- Does each tool do one thing, with few inputs?\n- Does the result separate \"nothing found\" from \"failed\"?\n- Does the code use a read-only account, or does it borrow a powerful one that already existed? The second is a common shortcut and a common incident.\n\nKeep your list. You will turn it into a real tool contract in lesson 2.1."
+    }
+  ]
+}

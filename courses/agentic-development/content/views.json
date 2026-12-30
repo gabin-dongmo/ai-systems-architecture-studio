@@ -1,0 +1,78 @@
+[
+  {
+    "title": "Course map",
+    "sections": [
+      {
+        "title": "How this course works",
+        "refs": [],
+        "text": "The course has 32 lessons in eight parts. The lessons under **Related chapters** are ready. The others are planned.\n\nParts 1 to 4 make you a capable agent builder. Parts 5 to 7 cover production. Part 8 is the architect's work, but every part ends with a design decision, so you practice that from the start.\n\nOne project runs through everything: an agent that investigates production incidents. It begins as one short loop and ends as a design you could present for review.\n\n**Pair it with the complete library.** Nnenna Ndukwe's AI Systems Architecture Studio has 120 narrated lessons on this subject. It explains the design in depth and contains no code samples. This course has you build. Each part lists the four library lessons that fit it best. They are optional.\n\nFor each lesson:\n\n1. Read and predict before you step through an experiment.\n2. Run the code, then break it.\n3. Write your own answer to every design problem before you open the solution."
+      },
+      {
+        "title": "Part 1 · The agent loop",
+        "refs": [
+          "1.1",
+          "1.2"
+        ],
+        "text": "Learn what an agent is by building one without a framework.\n\n- 1.1 Build your first agent loop\n- 1.2 Workflow or agent?\n- 1.3 Budgets, stopping and handing over to a person\n\n**In the library**\n\n- 04.1 When to use an agent\n- 04.2 One complete agent loop\n- 04.3 The agent harness\n- 04.5 Stopping and escalation\n\n**Checkpoint.** You can write the loop from memory and say which design fits a problem, with reasons."
+      },
+      {
+        "title": "Part 2 · Tools and MCP",
+        "refs": [],
+        "text": "Give the investigator real tools, then publish them through the Model Context Protocol (MCP), a standard way to offer tools to any agent.\n\n- 2.1 Tool contracts a model can use\n- 2.2 Errors, retries and actions that must not run twice\n- 2.3 Build an MCP server\n- 2.4 Approval for actions that change things\n\n**In the library**\n\n- 09.1 Tool definitions and execution\n- 09.2 MCP architecture\n- 09.3 MCP messages and transports\n- 09.7 Interface evolution\n\n**Checkpoint.** Another agent can use your MCP server correctly from its descriptions alone. The library recording may describe an older MCP version. Lesson 2.3 will use the current one, which no longer keeps sessions."
+      },
+      {
+        "title": "Part 3 · Context, retrieval and memory",
+        "refs": [],
+        "text": "Control what the model reads. This decides quality and cost more often than the choice of model.\n\n- 3.1 Assemble a request on purpose\n- 3.2 Retrieval over your own documents\n- 3.3 Long runs and summaries\n- 3.4 Memory that can be corrected\n\n**In the library**\n\n- 06.1 Assembling a model request\n- 06.3 Retrieval-augmented generation\n- 06.5 Long contexts and compaction\n- 07.3 Scope, ownership, and lifetime\n\n**Checkpoint.** You can explain every part of a request: why it is there, and what it costs."
+      },
+      {
+        "title": "Part 4 · Evaluation",
+        "refs": [],
+        "text": "Replace \"it looked good\" with evidence. From here on, every change to the investigator is measured.\n\n- 4.1 Your first 20 test cases\n- 4.2 Graders you can trust\n- 4.3 Repeated runs and reliability\n- 4.4 A quality gate in your build pipeline\n\n**In the library**\n\n- 13.1 The evaluation question\n- 13.5 Scoring and grader validation\n- 13.6 Agent behavior and outcomes\n- 13.8 Statistics and uncertainty\n\n**Checkpoint.** You can show whether a change helped, and how sure you are."
+      },
+      {
+        "title": "Part 5 · Workflows and several agents",
+        "refs": [],
+        "text": "Combine models and code in known patterns, and add agents only where they help.\n\n- 5.1 Five workflow patterns\n- 5.2 Delegation and handoffs\n- 5.3 Parallel work and independent checks\n- 5.4 The investigator in a framework, in .NET or Java\n\n**In the library**\n\n- 05.1 Single-agent and multi-agent systems\n- 05.2 Workflow execution\n- 05.3 Delegation and handoffs\n- 05.5 Independent verification\n\n**Checkpoint.** You can say what a framework gives you, and what you still have to design yourself."
+      },
+      {
+        "title": "Part 6 · Production",
+        "refs": [],
+        "text": "Keep it running when machines restart, services fail and bills arrive.\n\n- 6.1 Runs that survive a restart\n- 6.2 Tracing and debugging\n- 6.3 Cost and response time\n- 6.4 Releasing and rolling back agent changes\n\n**In the library**\n\n- 04.6 Long-running tasks\n- 10.6 Durable workflows\n- 15.3 Deploying agents and software\n- 15.4 Observability\n\n**Checkpoint.** You can stop a run halfway, restart it and prove that no action ran twice."
+      },
+      {
+        "title": "Part 7 · Security",
+        "refs": [],
+        "text": "Assume that some of the text your agent reads was written by an attacker.\n\n- 7.1 Threat model for an agent\n- 7.2 Prompt injection\n- 7.3 Identity and least privilege\n- 7.4 Sandboxes\n\n**In the library**\n\n- 14.1 Threat modeling\n- 14.2 Identity and authorization\n- 14.3 Untrusted inputs and actions\n- 11.3 Isolation mechanisms\n\n**Checkpoint.** You attack your own agent, and the damage stays within the limits you designed."
+      },
+      {
+        "title": "Part 8 · The architect's work",
+        "refs": [],
+        "text": "Turn a business problem into a design that others can challenge, build and pay for.\n\n- 8.1 From business problem to requirements\n- 8.2 Reference architecture and decision records\n- 8.3 Build, buy or share a platform\n- 8.4 Economics and governance\n- 8.5 Final project: a full design review\n\n**In the library**\n\n- 02.1 Requirements and quality attributes\n- 17.1 Discovery and business outcomes\n- 17.3 Deployment and sourcing choices\n- 17.5 Economics and investment\n\n**Checkpoint.** You present a complete design with its costs, risks, tests and rollout plan, and you defend it under questions."
+      }
+    ]
+  },
+  {
+    "title": "Run the labs",
+    "sections": [
+      {
+        "title": "Set up once",
+        "refs": [
+          "1.1"
+        ],
+        "text": "Install Node.js 20 or newer. Open a terminal in the folder that contains this course's `index.html`. Then check that a lab runs:\n\n```sh\nnode labs/1.1/run.mjs\n```\n\nThe labs use a scripted stand-in for the model. They are free, work offline and give the same result every time. That makes them good for learning the structure. They cannot show you how well a real model reasons."
+      },
+      {
+        "title": "Use a real model",
+        "refs": [
+          "1.1"
+        ],
+        "text": "This part needs an account with a model provider and costs money per run. The example uses Anthropic. Its key belongs in an environment variable, never in a file.\n\n```sh\ncd labs\nnpm install\ncd ..\nnode labs/1.1/live.mjs\nnode labs/1.1/live.mjs provider\n```\n\nSet `ANTHROPIC_API_KEY` first. The program prints the tokens it used. To use another provider, rewrite the `claude` function so that it returns the same reply shape. The loop does not change."
+      }
+    ]
+  },
+  {
+    "title": "",
+    "sections": []
+  }
+]
