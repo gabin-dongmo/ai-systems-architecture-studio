@@ -1,0 +1,84 @@
+[
+  {
+    "title": "Course map",
+    "sections": [
+      {
+        "title": "How this course works",
+        "refs": [],
+        "text": "The course has 40 lessons in nine parts. The lessons under **Related chapters** are ready. The others are planned.\n\nIt is written for a developer who is new to system design and to the cloud. Parts 1 to 5 give you the foundations. Parts 6 to 8 cover running a system for years. Part 9 is the architect's work, but every part ends with a design decision, so you practice that from the start.\n\nOne system runs through everything: **Encore**, a shop for concert tickets. It begins as one sentence from its owners and ends as a design you could present for review.\n\n**About the cloud.** Worked examples use AWS, with the Azure equivalent beside it. Part 1 needs no cloud account. Everything that can run on your own computer does.\n\nFor each lesson:\n\n1. Predict before you move a slider or run a command.\n2. Run the code, then break it.\n3. Write your own answer to every design problem before you open the solution."
+      },
+      {
+        "title": "Part 1 · Numbers before boxes",
+        "refs": [
+          "1.1",
+          "1.2"
+        ],
+        "text": "Turn a vague request into numbers, and let the numbers choose the design.\n\n- 1.1 From a request to numbers and a first design\n- 1.2 Why systems slow down before they are full\n- 1.3 Failure, spare capacity and availability targets\n- 1.4 Draw a design that others can read\n\n**Checkpoint.** Given one sentence about a product, you can produce requirements, an estimate and a first design in 45 minutes."
+      },
+      {
+        "title": "Part 2 · Cloud foundations",
+        "refs": [],
+        "text": "Put Encore in the cloud, on purpose and within a budget.\n\n- 2.1 Regions, zones, shared responsibility and a spending alarm\n- 2.2 Virtual machines, containers or functions\n- 2.3 Networks and load balancers\n- 2.4 Identity, permissions and secrets\n- 2.5 Infrastructure as code\n\n**Checkpoint.** You can create the whole environment with one command, explain each line of the bill and delete everything again."
+      },
+      {
+        "title": "Part 3 · Data",
+        "refs": [],
+        "text": "Most systems are limited by their data. Sell the last seat exactly once.\n\n- 3.1 Model data from the questions you ask of it\n- 3.2 Indexes, transactions and the last seat\n- 3.3 Replicas and stale reads\n- 3.4 Splitting data across machines\n- 3.5 Choosing a data store\n\n**Checkpoint.** Two thousand buyers compete for one hundred seats in your test, and exactly one hundred succeed."
+      },
+      {
+        "title": "Part 4 · Speed and scale",
+        "refs": [],
+        "text": "Serve the rush without buying a data center.\n\n- 4.1 Caching and the problem of old data\n- 4.2 Object storage and content delivery\n- 4.3 Hot keys and stampedes\n- 4.4 Autoscaling and the waiting room\n\n**Checkpoint.** You can carry ten times the load and say what it costs per thousand visits."
+      },
+      {
+        "title": "Part 5 · Messages and distributed work",
+        "refs": [],
+        "text": "Let parts of the system work at their own pace, and keep the facts right when messages are lost or repeated.\n\n- 5.1 Queues and background work\n- 5.2 Timeouts, retries and doing things once\n- 5.3 Events and the outbox pattern\n- 5.4 A purchase across several systems\n- 5.5 Time, order and agreement\n\n**Checkpoint.** You can stop any process in the middle of a purchase, and nobody is charged twice or left without a ticket."
+      },
+      {
+        "title": "Part 6 · Services and interfaces",
+        "refs": [],
+        "text": "Split a system only where a split pays for itself.\n\n- 6.1 One application or several services\n- 6.2 Interfaces that can change\n- 6.3 Changing a database without downtime\n- 6.4 When Kubernetes is worth it\n\n**Checkpoint.** You can defend both a single application and a set of services, and say which facts would change your choice."
+      },
+      {
+        "title": "Part 7 · Reliability and operations",
+        "refs": [],
+        "text": "Design for the night when something breaks.\n\n- 7.1 Service level objectives and error budgets\n- 7.2 Logs, metrics and traces\n- 7.3 Circuit breakers and isolation\n- 7.4 Safe releases\n- 7.5 Backup, recovery and losing a region\n\n**Checkpoint.** You break your own system in five ways. It stays within its targets, or you know why it did not."
+      },
+      {
+        "title": "Part 8 · Security and cost",
+        "refs": [],
+        "text": "Two qualities that are expensive to add at the end.\n\n- 8.1 Threat modeling\n- 8.2 Protection in layers\n- 8.3 A cost model for a design\n\n**Checkpoint.** You can name the three most likely attacks and the three largest items on the bill, before anything is built."
+      },
+      {
+        "title": "Part 9 · The architect's work",
+        "refs": [],
+        "text": "Lead people to a decision, and change a system that is already running.\n\n- 9.1 Requirements from people who disagree\n- 9.2 Decision records and design reviews\n- 9.3 A Well-Architected review\n- 9.4 Moving an old system to the cloud\n- 9.5 Final project: a complete design review\n\n**Checkpoint.** You present a complete design with its costs, risks and rollout plan, and you defend it under questions."
+      }
+    ]
+  },
+  {
+    "title": "Run the labs",
+    "sections": [
+      {
+        "title": "Set up once",
+        "refs": [
+          "1.1",
+          "1.2"
+        ],
+        "text": "Install Node.js 20 or newer. Open a terminal in the folder that contains this course's `index.html`. Then check that a lab runs:\n\n```sh\nnode labs/1.2/run.mjs 100\n```\n\nThe labs for Part 1 need no packages, no internet connection and no account. The service they start accepts connections only from your own computer and stops by itself.\n\nYour numbers will differ a little from the ones in the lessons, because arrivals are random and every computer is different. Close heavy programs if the results jump around."
+      },
+      {
+        "title": "Before you open a cloud account",
+        "refs": [
+          "1.1"
+        ],
+        "text": "**Wait until Part 2.** A new AWS account on the free plan closes after 6 months, or earlier if its credits run out. Opening it now would use up weeks you need later.\n\nWhat AWS offers new customers, checked on 1 January 2027:\n\n- $100 in credits when you sign up, and up to $100 more for trying certain services\n- a **free plan**, which does not charge you but leaves out some services\n- a **paid plan**, which offers everything and charges you for what the credits do not cover\n\nOn the free plan, AWS keeps your data for 90 days after the account closes. You can upgrade during that time. Check the current terms before you sign up. The link is in the sources of lesson 1.1.\n\nLesson 2.1 starts with the account, a second sign-in factor and a spending alarm. Only then does it create anything."
+      }
+    ]
+  },
+  {
+    "title": "",
+    "sections": []
+  }
+]
