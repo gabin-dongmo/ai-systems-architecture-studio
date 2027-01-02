@@ -30,6 +30,11 @@ LABS = (
     "labs/1.1/solution.mjs",
     "labs/1.1/live.mjs",
     "labs/1.2/compare.mjs",
+    "labs/1.3/agent.mjs",
+    "labs/1.3/run.mjs",
+    "labs/1.3/exercise.mjs",
+    "labs/1.3/check.mjs",
+    "labs/1.3/solution.mjs",
 )
 RUNTIME = ("index.html", "player/studio.js", "player/studio.css", "player/Virgil.woff2", "player/kit.js")
 BASE = (

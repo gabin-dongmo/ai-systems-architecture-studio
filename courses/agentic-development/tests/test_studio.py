@@ -218,6 +218,15 @@ class StudioCommands(unittest.TestCase):
         self.assertIn("6 to go", run("labs/1.1/check.mjs").stdout)
         self.assertEqual(run("labs/1.1/check.mjs", "solution").returncode, 0)
         self.assertEqual(run("labs/1.2/compare.mjs").stdout.count("missed"), 1)
+        for mode, text in (
+            ("stubborn", "repeated call"),
+            ("wandering", "token limit"),
+            ("slow", "time limit"),
+            ("ask", "waiting for a person"),
+        ):
+            self.assertIn(text, run("labs/1.3/run.mjs", mode).stdout)
+        self.assertIn("8 to go", run("labs/1.3/check.mjs").stdout)
+        self.assertEqual(run("labs/1.3/check.mjs", "solution").returncode, 0)
 
     def test_corrupt_drawing_stops_packaging(self) -> None:
         source = self.path / "content/views.json"

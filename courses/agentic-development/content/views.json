@@ -11,9 +11,10 @@
         "title": "Part 1 · The agent loop",
         "refs": [
           "1.1",
-          "1.2"
+          "1.2",
+          "1.3"
         ],
-        "text": "Learn what an agent is by building one without a framework.\n\n- 1.1 Build your first agent loop\n- 1.2 Workflow or agent?\n- 1.3 Budgets, stopping and handing over to a person\n\n**In the library**\n\n- 04.1 When to use an agent\n- 04.2 One complete agent loop\n- 04.3 The agent harness\n- 04.5 Stopping and escalation\n\n**Checkpoint.** You can write the loop from memory and say which design fits a problem, with reasons."
+        "text": "Learn what an agent is by building one without a framework.\n\n- 1.1 Build your first agent loop\n- 1.2 Workflow or agent?\n- 1.3 Budgets, stopping and handing over\n\n**In the library**\n\n- 04.1 When to use an agent\n- 04.2 One complete agent loop\n- 04.3 The agent harness\n- 04.5 Stopping and escalation\n\n**Checkpoint.** You can write the loop from memory and say which design fits a problem, with reasons."
       },
       {
         "title": "Part 2 · Tools and MCP",

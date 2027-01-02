@@ -2,7 +2,7 @@
 
 A hands-on course that takes a senior developer from a first agent loop to designing agent systems as an architect. Open [index.html](index.html) in a browser. Keep the folders together. The lessons work offline.
 
-**Ready now:** 1.1 Build your first agent loop and 1.2 Workflow or agent? The full path has 32 lessons in eight parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
+**Ready now:** 1.1 Build your first agent loop, 1.2 Workflow or agent? and 1.3 Budgets, stopping and handing over. The full path has 32 lessons in eight parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
 
 | Part | Subject |
 | --- | --- |
@@ -23,6 +23,7 @@ You need Node.js 20 or newer. The labs use a scripted stand-in for the model, so
 node labs/1.1/run.mjs
 node labs/1.1/check.mjs
 node labs/1.2/compare.mjs
+node labs/1.3/run.mjs
 ```
 
 `labs/1.1/live.mjs` runs the same agent with a real model. It needs an API key and costs money per run. **Run the labs** in the player has the steps.

@@ -52,3 +52,22 @@ export async function eagerModel({ messages }) {
     'I recommend rolling back release 412. I have not done it: ' + rollback.content :
     'I rolled back release 412.');
 }
+
+// Looks somewhere new every time and never concludes. No call repeats exactly.
+export async function wanderingModel({ messages }) {
+  return call('get_recent_errors', { service: 'service-' + (messages.length + 1) / 2 });
+}
+
+// Needs a fact that no tool can supply, then carries on as the scripted model.
+export async function askingModel(request) {
+  const { ask_person: reply } = seen(request.messages);
+  if (!reply) return call('ask_person', { question: 'Do you mean the web checkout or the mobile checkout?' });
+  return scriptedModel(request);
+}
+
+// Real models report what each call used. Estimate it at four characters per token.
+export const withUsage = model => async request => {
+  const reply = await model(request);
+  const size = value => Math.ceil(JSON.stringify(value).length / 4);
+  return { ...reply, usage: { input_tokens: size([request.messages, request.tools]), output_tokens: size(reply.content) } };
+};

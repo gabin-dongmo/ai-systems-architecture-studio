@@ -1,0 +1,282 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · The agent loop",
+  "media": null,
+  "topics": "budget, call limit, token limit, deadline, cancellation, repeated call, pause and resume, handover, escalation",
+  "question": "An agent stops at its call limit in 12% of runs. A colleague suggests doubling the limit. What do you look at before you agree?",
+  "answer": "Read the transcripts of the stopped runs. If they were making progress and close to an answer, a higher limit may help. If they were going in circles, were missing a tool or were asked something that nobody could answer, a higher limit only makes the failure cost more. Also compare them with the successful runs. If almost every success needs six calls and the limit is ten, the limit is not the problem.",
+  "sources": [
+    [
+      "Building effective agents (Anthropic)",
+      "https://www.anthropic.com/engineering/building-effective-agents"
+    ],
+    [
+      "Effective harnesses for long-running agents (Anthropic)",
+      "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents"
+    ],
+    [
+      "AbortSignal, for cancelling work in JavaScript (MDN)",
+      "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal"
+    ],
+    [
+      "AI Systems Architecture Studio, complete library with lessons 04.1 to 04.7 (Nnenna Ndukwe)",
+      "https://github.com/nnennandukwe/ai-systems-architecture-studio"
+    ]
+  ],
+  "activity": {
+    "prompt": "An agent has used its whole budget. What should the user see?",
+    "choices": [
+      {
+        "label": "\"Something went wrong. Please try again.\"",
+        "feedback": "Trying again will probably cost the same and end the same way. Everything the run learned is lost."
+      },
+      {
+        "label": "The model's best guess, so that the user has an answer",
+        "feedback": "A guess that looks like an answer is the worst ending. The user cannot tell that the run was cut short."
+      },
+      {
+        "label": "What was checked, what is still open and why it stopped",
+        "feedback": "Yes. The user can continue from there, and a likely cause can be added if it is clearly marked as unconfirmed."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 6,
+      "kind": "trace",
+      "title": "Three endings",
+      "prompt": "Pick a run and step through it. The token counts are illustrative.",
+      "scenarios": [
+        {
+          "name": "The budget runs out",
+          "events": [
+            {
+              "who": "user",
+              "title": "ask a question and set a limit of 2,700 tokens",
+              "body": "Why is checkout failing?"
+            },
+            {
+              "who": "model",
+              "title": "proposes a tool call",
+              "body": "get_recent_errors { \"service\": \"cart\" }",
+              "sent": 800
+            },
+            {
+              "who": "code",
+              "title": "returns the result",
+              "body": "No errors in the last hour."
+            },
+            {
+              "who": "model",
+              "title": "tries another service",
+              "body": "get_recent_errors { \"service\": \"search\" }",
+              "sent": 950
+            },
+            {
+              "who": "code",
+              "title": "returns the result",
+              "body": "No errors in the last hour."
+            },
+            {
+              "who": "code",
+              "title": "stops before the next call and writes a handover",
+              "body": "reason: token limit\nchecked: cart, no errors\n         search, no errors\nspent: 2 calls, 1,800 tokens",
+              "ask": {
+                "question": "The run has used 1,800 of its 2,700 tokens, replies included. The last call sent 950. Should the next call go ahead?",
+                "choices": [
+                  {
+                    "label": "Yes. 1,800 is below 2,700",
+                    "feedback": "The next call sends everything again, so it needs at least 950 more. That makes 2,750, which is over the limit."
+                  },
+                  {
+                    "label": "No. At least 950 more will not fit",
+                    "feedback": "Yes. 1,800 plus 950 is 2,750. Stopping now costs nothing, and stopping after the call would cost 950 tokens or more."
+                  },
+                  {
+                    "label": "No. Two empty results show that it is failing",
+                    "feedback": "They rule out two services, which is progress. Stop because of a limit, not because of an impression."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A tool never answers",
+          "events": [
+            {
+              "who": "user",
+              "title": "ask a question and set a limit of 60 seconds",
+              "body": "Why is checkout failing?"
+            },
+            {
+              "who": "model",
+              "title": "proposes a tool call",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 800
+            },
+            {
+              "who": "code",
+              "title": "stops waiting when the time is up",
+              "body": "ERROR out of time, outcome unknown",
+              "ask": {
+                "question": "The log service hangs. How does the run keep its 60-second limit?",
+                "choices": [
+                  {
+                    "label": "The loop checks the clock before the next model call",
+                    "feedback": "It never gets there. The loop is still waiting for the tool."
+                  },
+                  {
+                    "label": "The model notices that the tool is slow",
+                    "feedback": "The model is not running while a tool runs. It sees only results."
+                  },
+                  {
+                    "label": "The tool receives the remaining time and a signal to stop",
+                    "feedback": "Yes. A deadline works only if everything that can wait knows about it."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "code",
+              "title": "writes a handover",
+              "body": "reason: time limit\nfailed: checkout errors, outcome unknown\nspent: 1 call",
+              "ask": {
+                "question": "The handover needs a line about the checkout log. Which one helps the person on call?",
+                "choices": [
+                  {
+                    "label": "No errors found in checkout",
+                    "feedback": "This is false, and dangerous. Nobody could read the log."
+                  },
+                  {
+                    "label": "Reading the checkout log failed: out of time",
+                    "feedback": "Yes. Now the person knows that this is the first thing to check, and that the log service itself may have a problem."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Only a person knows",
+          "events": [
+            {
+              "who": "user",
+              "title": "ask a question",
+              "body": "Why is checkout failing?"
+            },
+            {
+              "who": "model",
+              "title": "proposes to ask you",
+              "body": "ask_person { \"question\": \"Do you mean the web checkout or the mobile checkout?\" }",
+              "sent": 850
+            },
+            {
+              "who": "code",
+              "title": "saves the run and ends the process",
+              "body": "status: waiting\nsaved: the transcript and the id of the open question",
+              "ask": {
+                "question": "You are at lunch. What should happen to the run?",
+                "choices": [
+                  {
+                    "label": "Keep the process open until you answer",
+                    "feedback": "A restart or a new release would lose the run. It also uses resources for hours."
+                  },
+                  {
+                    "label": "Save the transcript and the open question, then end the process",
+                    "feedback": "Yes. The transcript is the whole run, so nothing is lost."
+                  },
+                  {
+                    "label": "Let the model guess",
+                    "feedback": "If a wrong guess is cheap, that can be fine, as long as the answer says what it assumed. Here it would send the investigation to the wrong system."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "user",
+              "title": "answer two hours later",
+              "body": "The web checkout."
+            },
+            {
+              "who": "code",
+              "title": "loads the run and adds your answer as the tool's result",
+              "body": "ask_person returned: The web checkout."
+            },
+            {
+              "who": "model",
+              "title": "continues where it stopped",
+              "body": "get_recent_errors { \"service\": \"checkout\" }",
+              "sent": 950
+            },
+            {
+              "who": "code",
+              "title": "returns the result",
+              "body": "14:02 checkout: missing setting PAYMENT_URL (312 times)"
+            },
+            {
+              "who": "model",
+              "title": "answers",
+              "body": "The web checkout is missing the setting PAYMENT_URL. Next, check the latest release.",
+              "sent": 1100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "A run has a limit of 20,000 tokens. It has used 14,500, and its last call sent 5,200 input tokens. What is the smallest total it could reach after one more call? Then decide: go ahead or stop?",
+      "check": {
+        "labels": [
+          "Smallest total"
+        ],
+        "values": [
+          19700
+        ]
+      },
+      "hint": "The next call sends at least as much as the last one.",
+      "solution": "At least 14,500 + 5,200 = **19,700**, which is below 20,000, so the rule allows the call.\n\nIt is close, though. The new tool result and the model's reply are not in that number, and together they need only 300 tokens to pass the limit. If 20,000 is a hard limit, keep a margin."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Each run may use at most 60,000 tokens. You expect 2,000 runs a day, and a million tokens cost $3. What is the most you can spend in a day, in dollars?",
+      "check": {
+        "labels": [
+          "Dollars per day"
+        ],
+        "values": [
+          360
+        ]
+      },
+      "hint": "Find the tokens per day first.",
+      "solution": "2,000 × 60,000 is 120 million tokens, and 120 × $3 is **$360 a day**.\n\nThis is a ceiling, not a forecast. Real prices differ for input, output and cached tokens, so a careful estimate separates them. The ceiling also holds only if you limit the number of runs. What stops a bug from starting 50,000 runs?"
+    },
+    {
+      "kind": "Match",
+      "prompt": "Which limit catches each failure first: calls, tokens, time or the repeat check?\n\n1. A tool returns a 2 MB log file.\n2. The model reads the same empty log again and again.\n3. The deployment service accepts the connection and never replies.\n4. The model checks 40 services one by one, and each check is small.",
+      "hint": "Ask what grows in each case.",
+      "solution": "1. **Tokens.** But the log is already in the transcript by then, so also cap the size of each tool result.\n2. **The repeat check.**\n3. **Time**, and only if the deadline reaches the tool.\n4. **Calls.** Each check differs, so the repeat check does not see it. A better tool, such as one that lists all services with errors, would remove the problem."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Complete `labs/1.3/exercise.mjs` until `node labs/1.3/check.mjs` passes. Then explain why `handoff` has an outcome called `'not run'`, and when it occurs.",
+      "hint": "In `blocked`, check the three limits in turn. In `handoff`, filter the `tool_use` blocks, then find the `tool_result` whose `tool_use_id` matches.",
+      "solution": "The core of `blocked`:\n\n```js\nif (used.calls >= maxCalls) return 'call limit';\nif (remainingMs() <= 0) return 'time limit';\nif (used.tokens + lastInput > maxTokens) return 'token limit';\nreturn null;\n```\n\nThe full solution is in `labs/1.3/solution.mjs`.\n\nA call is *not run* when the model proposed it and the run stopped before your code ran it. That happens on the third repeat. Without this outcome, a reader could believe that the check was made. For an action such as a rollback, that misunderstanding is expensive."
+    },
+    {
+      "kind": "Find the gap",
+      "prompt": "Look at the `ask` mode in `labs/1.3/run.mjs`. When the run resumes, it gets a **new** budget. How could that go wrong, and what would you store to prevent it?",
+      "hint": "What happens if the model asks a question after every two calls?",
+      "solution": "Each answer resets the limits, so a run that keeps asking questions can spend without end. No single part of it ever reaches a limit.\n\nStore what was used along with the transcript, and continue counting calls and tokens from there. Time is different: waiting for a person should not use up the working time. Count the time the agent was active, and give the question its own expiry, such as three days. Limit the number of questions per run too."
+    },
+    {
+      "kind": "Design",
+      "prompt": "Choose a process you know in which work passes from one person to another, such as a support ticket or an on-call shift. Write the handover an agent should produce when it stops halfway. Who reads it, and what must they be able to do within two minutes?",
+      "hint": "Start from the reader's first decision, then include only what that decision needs.",
+      "solution": "There is no single answer. Check yours against these points:\n\n- Does the first line say what is needed from the reader?\n- Can the reader see the difference between *checked and fine*, *failed to check* and *not checked*?\n- Is a likely cause marked as unconfirmed?\n- Is there a link to the evidence, so the handover stays short?\n- Is this reader allowed to see all of it?\n- Who gets it if that person is away?\n\nKeep it. In Part 4 you will test whether your agent's handovers are good enough."
+    }
+  ]
+}

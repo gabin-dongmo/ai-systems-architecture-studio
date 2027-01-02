@@ -32,13 +32,13 @@ export function investigationTools(incident) {
       name: 'get_recent_errors',
       description: 'List errors from the last hour for one service, grouped by message.',
       input_schema: service,
-      run: async () => incident.errors.join('\n'),
+      run: async ({ service }) => service === 'checkout' ? incident.errors.join('\n') : 'No errors in the last hour.',
     },
     {
       name: 'get_recent_deploys',
       description: 'List the latest releases of one service with their time and summary.',
       input_schema: service,
-      run: async () => incident.deploys.join('\n'),
+      run: async ({ service }) => service === 'checkout' ? incident.deploys.join('\n') : 'No releases this week.',
     },
     {
       name: 'get_provider_status',
