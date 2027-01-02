@@ -1,0 +1,337 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Numbers before boxes",
+  "media": null,
+  "topics": "requirements, quality attributes, capacity estimate, peak load, round trip, latency, CDN, load balancer, object storage, stateless, AWS, Azure, Google Cloud",
+  "question": "A startup asks you to review its plan: eight microservices, Kubernetes, Kafka and a NoSQL database, for a booking site that expects 2,000 visits per day. What do you ask first?",
+  "answer": "Ask which requirement each component answers. At 2,000 visits and perhaps 20 requests each, the average is about 0.5 requests per second, and even a peak 50 times higher is about 25. One application and one relational database can carry that. Then ask about the other quality attributes, because load is only one of them: what downtime costs, which facts must never be wrong, how many teams there are and what they already know. Something there might justify one of the components. \"We may need to scale\" does not, until someone gives a number and a date.",
+  "sources": [
+    [
+      "AWS Well-Architected Framework, general design principles",
+      "https://docs.aws.amazon.com/wellarchitected/latest/framework/general-design-principles.html"
+    ],
+    [
+      "Compare AWS and Azure services to Google Cloud",
+      "https://docs.cloud.google.com/docs/get-started/aws-azure-gcp-service-comparison"
+    ],
+    [
+      "AWS Free Tier plans",
+      "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html"
+    ]
+  ],
+  "activity": {
+    "prompt": "The owner says: \"The site must never go down.\" What is the most useful reply?",
+    "choices": [
+      {
+        "label": "\"Then we need servers in several regions.\"",
+        "feedback": "You may have just multiplied the cost and the complexity to answer a question nobody has measured."
+      },
+      {
+        "label": "\"What does an hour of downtime cost you, on a quiet day and during a sale?\"",
+        "feedback": "Yes. The answer turns a wish into a budget, and it may differ for browsing and for buying. Lesson 1.3 turns it into a target."
+      },
+      {
+        "label": "\"Nothing is available 100% of the time.\"",
+        "feedback": "True, but it ends the conversation. You still do not know what they need."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 3,
+      "kind": "estimate",
+      "title": "From visits to servers",
+      "prompt": "These are Encore's ordinary numbers. First guess: which one of the five sliders does not change the number of servers? Then find a peak that needs 20 servers.",
+      "visits": 300000,
+      "requests": 12,
+      "peak": 5,
+      "size": 1000,
+      "capacity": 200
+    },
+    {
+      "section": 5,
+      "kind": "trace",
+      "title": "Where the time goes",
+      "prompt": "Choose a request, then step through it. Decide on your answer before you open the next step.",
+      "scenarios": [
+        {
+          "name": "Visitor in Berlin, servers in Frankfurt",
+          "events": [
+            {
+              "who": "user",
+              "title": "looks up the address of the site",
+              "ms": 20,
+              "body": "DNS turns encore.example into an IP address. Browsers keep the answer for a while."
+            },
+            {
+              "who": "user",
+              "title": "opens a secure connection",
+              "ms": 20,
+              "body": "2 round trips of 10 ms: one for TCP, one for TLS 1.3."
+            },
+            {
+              "who": "edge",
+              "title": "The load balancer picks a healthy server",
+              "ms": 1
+            },
+            {
+              "who": "data",
+              "title": "answers 3 queries, 2 ms each",
+              "ms": 6,
+              "ask": {
+                "question": "The database and the application have both still to do their work. Which will take longer here?",
+                "choices": [
+                  {
+                    "label": "The database",
+                    "feedback": "A common guess. Three indexed lookups on nearby disks or in memory take only a few milliseconds."
+                  },
+                  {
+                    "label": "The application",
+                    "feedback": "Yes, in this example. Building the page takes longer than three small indexed queries. Measure before you blame the database."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "app",
+              "title": "builds the page",
+              "ms": 15
+            },
+            {
+              "who": "user",
+              "title": "The request and the answer cross the network",
+              "ms": 10,
+              "body": "1 round trip."
+            }
+          ]
+        },
+        {
+          "name": "Visitor in Sydney, servers in Frankfurt",
+          "events": [
+            {
+              "who": "user",
+              "title": "looks up the address of the site",
+              "ms": 20
+            },
+            {
+              "who": "user",
+              "title": "opens a secure connection",
+              "ms": 560,
+              "body": "2 round trips of 280 ms.",
+              "ask": {
+                "question": "One round trip between Sydney and Frankfurt takes about 280 ms. How long will it take to open the connection?",
+                "choices": [
+                  {
+                    "label": "About 280 ms",
+                    "feedback": "That is one round trip. TCP needs one, and TLS 1.3 needs another before the request can be sent."
+                  },
+                  {
+                    "label": "About 560 ms",
+                    "feedback": "Yes. Two round trips pass before the server even sees the request."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "edge",
+              "title": "The load balancer picks a healthy server",
+              "ms": 1
+            },
+            {
+              "who": "data",
+              "title": "answers 3 queries, 2 ms each",
+              "ms": 6
+            },
+            {
+              "who": "app",
+              "title": "builds the page",
+              "ms": 15
+            },
+            {
+              "who": "user",
+              "title": "The request and the answer cross the network",
+              "ms": 280,
+              "body": "1 round trip. Together, the servers worked for 22 ms. Distance took 840 ms.",
+              "ask": {
+                "question": "You have a budget for one improvement. Which helps this visitor most?",
+                "choices": [
+                  {
+                    "label": "Servers that are twice as fast",
+                    "feedback": "That saves about 10 ms of almost 900."
+                  },
+                  {
+                    "label": "A faster database",
+                    "feedback": "That saves at most 6 ms."
+                  },
+                  {
+                    "label": "A copy of the page near Sydney",
+                    "feedback": "Yes. Only this removes long round trips. Try the next request to see it."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Visitor in Sydney, with a CDN",
+          "events": [
+            {
+              "who": "user",
+              "title": "looks up the address of the site",
+              "ms": 20,
+              "body": "The CDN answers with a location near the visitor."
+            },
+            {
+              "who": "user",
+              "title": "opens a secure connection to that location",
+              "ms": 20,
+              "body": "2 round trips of 10 ms."
+            },
+            {
+              "who": "edge",
+              "title": "finds a copy of the page and returns it",
+              "ms": 1,
+              "body": "The application and the database do nothing at all. They have more room for buyers.",
+              "ask": {
+                "question": "Which page would be wrong to serve this way?",
+                "choices": [
+                  {
+                    "label": "The event description",
+                    "feedback": "This one is fine. If it is a minute old, nobody is hurt."
+                  },
+                  {
+                    "label": "The visitor's own order",
+                    "feedback": "Yes. It is private and must be current. A shared copy could show one person's order to another."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "user",
+              "title": "The request and the answer cross the network",
+              "ms": 10
+            }
+          ]
+        },
+        {
+          "name": "Database in another region",
+          "events": [
+            {
+              "who": "user",
+              "title": "in Berlin looks up the address and connects",
+              "ms": 40
+            },
+            {
+              "who": "edge",
+              "title": "The load balancer picks a healthy server",
+              "ms": 1
+            },
+            {
+              "who": "app",
+              "title": "in Frankfurt builds the page",
+              "ms": 15
+            },
+            {
+              "who": "data",
+              "title": "in Virginia answers 12 queries, one after another",
+              "ms": 1104,
+              "body": "12 × (90 ms of travel + 2 ms of work).",
+              "ask": {
+                "question": "Someone moved the database to Virginia, 90 ms away by round trip. The page makes 12 queries, one after another. What does that add?",
+                "choices": [
+                  {
+                    "label": "About 90 ms",
+                    "feedback": "That would be true for one query, or for 12 sent together."
+                  },
+                  {
+                    "label": "About 1.1 seconds",
+                    "feedback": "Yes. Each query waits for the one before it, so you pay the distance 12 times."
+                  }
+                ]
+              }
+            },
+            {
+              "who": "user",
+              "title": "The request and the answer cross the network",
+              "ms": 10,
+              "body": "Keep an application and its database close together. If they must be apart, send fewer and larger requests."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "A news site gets 2,000,000 visits per day, with 8 requests each. What is the average number of requests per second? Round to a whole number.",
+      "check": {
+        "labels": [
+          "Requests per second"
+        ],
+        "values": [
+          185
+        ],
+        "tolerance": 1
+      },
+      "hint": "Multiply, then divide by the 86,400 seconds in a day.",
+      "solution": "2,000,000 × 8 ÷ 86,400 is about **185 requests per second**. For quick mental arithmetic, use 100,000 seconds per day. That gives 160, which is close enough to choose a design."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "A football club opens a sale. 90,000 people arrive within 10 minutes, and each makes 10 requests. One server handles 250 requests per second, and you want servers to be at most 60% busy. What is the load, and how many servers do you need?",
+      "check": {
+        "labels": [
+          "Requests per second",
+          "Servers"
+        ],
+        "values": [
+          1500,
+          10
+        ],
+        "tolerance": 0.01
+      },
+      "hint": "10 minutes are 600 seconds. At 60%, one server should carry 150 requests per second.",
+      "solution": "90,000 × 10 ÷ 600 is **1,500 requests per second**. Each server should carry 250 × 0.6, or 150. So you need 1,500 ÷ 150, or **10 servers**. That leaves no room for a server that fails. Lesson 1.3 adds it."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "A messaging app stores 50 million messages per day at 300 bytes each, and keeps 3 copies of everything. How many terabytes does it add per year? Use 1 TB = 1,000,000,000,000 bytes. Give one decimal.",
+      "check": {
+        "labels": [
+          "Terabytes"
+        ],
+        "values": [
+          16.4
+        ],
+        "tolerance": 0.1
+      },
+      "hint": "Start with one day of one copy: 50,000,000 × 300 bytes.",
+      "solution": "One day is 15 GB. Three copies make 45 GB, and a year makes about **16.4 TB**. This is a different situation from Encore's 7 GB. Here it is worth asking how long messages must be kept."
+    },
+    {
+      "kind": "Rewrite",
+      "prompt": "Make each requirement testable. Invent sensible numbers.\n\n1. The checkout must be fast.\n2. The system must be reliable.\n3. It must scale.",
+      "hint": "Name the situation, the action, the share of requests and the limit.",
+      "solution": "Your numbers will differ. For example:\n\n1. During a sale, 95% of payments are confirmed or refused within 3 seconds, not counting the bank's own screen.\n2. In any month, at least 99.9% of checkout requests succeed. After a server fails, service is normal again within 1 minute.\n3. The shop carries 2,400 requests per second for 10 minutes, with the response times above, if it is told a day in advance.\n\nCould a colleague write a test that fails? If so, the requirement is good enough."
+    },
+    {
+      "kind": "Predict",
+      "prompt": "The page for one event makes 1 query for the event and then 1 query for each of its 30 ticket categories, one after another. Each takes 2 ms in the test environment, where everything runs on one computer. In production, the database is 1 ms of round trip away. What happens, and how do you fix it?",
+      "hint": "Count the round trips, then compare 1 query with 31.",
+      "solution": "The test environment shows 31 × 2 ms, or 62 ms. Production shows 31 × 3 ms, or 93 ms. That is unpleasant rather than terrible, but it holds a database connection all that time, and it grows with every category.\n\nThis is the **N+1 query** problem. Fetch all categories in one query with a join or an `IN` list. You may know it from Entity Framework or Hibernate, where lazy loading causes it without any visible query in your code."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Complete `labs/1.1/exercise.mjs` until `node labs/1.1/check.mjs` passes. Then change one number in the brief: a server handles only 50 requests per second. What happens to the ordinary day and to the sale?",
+      "hint": "Round servers up with `Math.ceil`, and use `Math.max` for the minimum of one.",
+      "solution": "```js\nconst average = visitsPerDay * requestsPerVisit / SECONDS_PER_DAY;\nreturn { average, peak: average * peakFactor };\n```\n\nThe others follow the same pattern. See `labs/1.1/solution.mjs`.\n\nWith 50 requests per second per server, the ordinary peak needs 7 servers and the sale needs 80. This input is the one you know least before you measure, and it changes the result the most. Lesson 1.2 shows how to measure it."
+    },
+    {
+      "kind": "Design",
+      "prompt": "Choose a system you have worked on. On one page, write:\n\n1. three testable quality attributes\n2. average load, peak load and data growth\n3. a first design with at most six boxes, each with a reason\n4. two components you left out, and what would change your mind",
+      "hint": "If you do not know the traffic, estimate it from the number of users. Then compare with a log or a dashboard.",
+      "solution": "There is no single answer. Check yours with these questions:\n\n- Does every box point to a number or a requirement?\n- Did you ask for the busiest five minutes, and not only the daily total?\n- Which fact must never be wrong, and which box protects it?\n- Would a colleague who disagrees know which number to challenge?\n\nIf the real system has more boxes than your design, find out why. Some will have a reason you forgot. Others will have none."
+    }
+  ]
+}

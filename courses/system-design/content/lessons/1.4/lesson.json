@@ -1,0 +1,504 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Numbers before boxes",
+  "media": null,
+  "topics": "C4 model, context diagram, container diagram, deployment diagram, notation, sequence, Mermaid, diagrams as code, design document, design review",
+  "question": "You join a project and receive a diagram with 40 boxes, unlabeled lines and last year's date. You have one afternoon. What do you do with it?",
+  "answer": "Do not repair it. Draw a context diagram first, from conversations: who uses the system, and what does it depend on? Then draw a container diagram from facts, such as the deployment files, the running services and the configured connections, and label every line. Show both to someone who operates the system and ask what is wrong. Their corrections are the real result of the afternoon. Put the new diagrams next to the code as text, and keep the old one only as history.",
+  "sources": [
+    [
+      "C4 model: notation",
+      "https://c4model.com/diagrams/notation"
+    ],
+    [
+      "C4 model: container diagram",
+      "https://c4model.com/diagrams/container"
+    ],
+    [
+      "C4 model: system context diagram",
+      "https://c4model.com/diagrams/system-context"
+    ]
+  ],
+  "activity": {
+    "prompt": "You present to the owners of Encore. They want to know why the project depends on two outside companies. Which diagram do you show?",
+    "choices": [
+      {
+        "label": "The system context diagram",
+        "feedback": "Yes. It shows the system, its users and the two companies, and nothing else."
+      },
+      {
+        "label": "The container diagram",
+        "feedback": "It contains the answer, among technologies and protocols that will lead to other questions."
+      },
+      {
+        "label": "The deployment diagram",
+        "feedback": "It does not even show the two companies. It answers where things run."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 3,
+      "kind": "diagram",
+      "title": "The same system at four distances",
+      "prompt": "Write down your questions about the first one before you read ours.",
+      "views": [
+        {
+          "name": "A first attempt",
+          "title": "",
+          "boxes": [
+            {
+              "id": "u",
+              "name": "Users",
+              "type": "",
+              "does": "",
+              "kind": "plain",
+              "col": 0,
+              "row": 0
+            },
+            {
+              "id": "b",
+              "name": "Backend",
+              "type": "",
+              "does": "",
+              "kind": "plain",
+              "col": 1,
+              "row": 0
+            },
+            {
+              "id": "q",
+              "name": "Kafka?",
+              "type": "",
+              "does": "",
+              "kind": "plain",
+              "col": 2,
+              "row": 0
+            },
+            {
+              "id": "c",
+              "name": "Cloud",
+              "type": "",
+              "does": "",
+              "kind": "plain",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "d",
+              "name": "DB",
+              "type": "",
+              "does": "",
+              "kind": "plain",
+              "col": 1,
+              "row": 1
+            },
+            {
+              "id": "s",
+              "name": "Stripe / email",
+              "type": "",
+              "does": "",
+              "kind": "plain",
+              "col": 2,
+              "row": 1
+            }
+          ],
+          "lines": [
+            {
+              "from": "u",
+              "to": "b"
+            },
+            {
+              "from": "b",
+              "to": "q"
+            },
+            {
+              "from": "b",
+              "to": "d"
+            },
+            {
+              "from": "b",
+              "to": "s"
+            },
+            {
+              "from": "q",
+              "to": "s"
+            },
+            {
+              "from": "c",
+              "to": "d"
+            }
+          ],
+          "note": "Some questions you could ask:\n\n- What is this a picture of?\n- Who are the users? Buyers, organizers or both?\n- Who starts each conversation, and about what?\n- Is Kafka a decision or a wish?\n- What is \"Cloud\", and why is it connected to the database?\n- Payments and email fail in different ways. Why do they share a box?"
+        },
+        {
+          "name": "System context",
+          "title": "Encore: system context diagram",
+          "boxes": [
+            {
+              "id": "buyer",
+              "name": "Ticket buyer",
+              "type": "[Person]",
+              "does": "Finds events and buys tickets",
+              "kind": "person",
+              "col": 0,
+              "row": 0
+            },
+            {
+              "id": "org",
+              "name": "Event organizer",
+              "type": "[Person]",
+              "does": "Creates events and watches sales",
+              "kind": "person",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "encore",
+              "name": "Encore",
+              "type": "[Software system]",
+              "does": "Sells concert tickets and never sells a seat twice",
+              "kind": "ours",
+              "col": 1,
+              "row": 0.5
+            },
+            {
+              "id": "pay",
+              "name": "Payment provider",
+              "type": "[External system]",
+              "does": "Charges cards and makes refunds",
+              "kind": "outside",
+              "col": 2,
+              "row": 0
+            },
+            {
+              "id": "mail",
+              "name": "Email provider",
+              "type": "[External system]",
+              "does": "Delivers tickets by email",
+              "kind": "outside",
+              "col": 2,
+              "row": 1
+            }
+          ],
+          "lines": [
+            {
+              "from": "buyer",
+              "to": "encore",
+              "label": "buys tickets"
+            },
+            {
+              "from": "org",
+              "to": "encore",
+              "label": "creates events"
+            },
+            {
+              "from": "encore",
+              "to": "pay",
+              "label": "asks for payments"
+            },
+            {
+              "from": "encore",
+              "to": "mail",
+              "label": "sends tickets"
+            }
+          ],
+          "note": "The owners can read this one. It shows that Encore depends on two other companies. Lesson 1.3 showed what that means for availability."
+        },
+        {
+          "name": "Containers",
+          "title": "Encore: container diagram",
+          "boxes": [
+            {
+              "id": "org",
+              "name": "Event organizer",
+              "type": "[Person]",
+              "does": "Creates events and watches sales",
+              "kind": "person",
+              "col": 0,
+              "row": 0
+            },
+            {
+              "id": "buyer",
+              "name": "Ticket buyer",
+              "type": "[Person]",
+              "does": "Finds events and buys tickets",
+              "kind": "person",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "web",
+              "name": "Web application",
+              "type": "[Application: Node.js]",
+              "does": "Serves pages, holds seats and takes orders",
+              "kind": "part",
+              "col": 1,
+              "row": 1
+            },
+            {
+              "id": "pay",
+              "name": "Payment provider",
+              "type": "[External system]",
+              "does": "Charges cards and makes refunds",
+              "kind": "outside",
+              "col": 2,
+              "row": 0
+            },
+            {
+              "id": "mail",
+              "name": "Email provider",
+              "type": "[External system]",
+              "does": "Delivers tickets by email",
+              "kind": "outside",
+              "col": 2,
+              "row": 1
+            },
+            {
+              "id": "db",
+              "name": "Database",
+              "type": "[Store: PostgreSQL]",
+              "does": "Holds events, seats and orders",
+              "kind": "store",
+              "col": 1,
+              "row": 2
+            },
+            {
+              "id": "files",
+              "name": "File store",
+              "type": "[Store: object storage]",
+              "does": "Keeps images and ticket PDFs",
+              "kind": "store",
+              "col": 2,
+              "row": 2
+            }
+          ],
+          "lines": [
+            {
+              "from": "org",
+              "to": "web",
+              "label": "creates events, HTTPS"
+            },
+            {
+              "from": "buyer",
+              "to": "web",
+              "label": "buys tickets, HTTPS"
+            },
+            {
+              "from": "web",
+              "to": "pay",
+              "label": "asks for payments, HTTPS"
+            },
+            {
+              "from": "web",
+              "to": "mail",
+              "label": "sends tickets, HTTPS"
+            },
+            {
+              "from": "web",
+              "to": "db",
+              "label": "holds seats, saves orders, SQL over TLS"
+            },
+            {
+              "from": "web",
+              "to": "files",
+              "label": "stores PDFs, HTTPS"
+            }
+          ],
+          "note": "There is one application. That is a decision, and the picture makes it easy to challenge. You cannot see how many copies run or where. That is the next diagram."
+        },
+        {
+          "name": "Deployment during a sale",
+          "title": "Encore: deployment diagram, AWS, during a sale",
+          "arrows": true,
+          "boxes": [
+            {
+              "id": "user",
+              "name": "Buyer's browser",
+              "type": "[Person's device]",
+              "does": "Loads pages and images",
+              "kind": "person",
+              "col": 0,
+              "row": 0
+            },
+            {
+              "id": "cdn",
+              "name": "CDN",
+              "type": "[CloudFront]",
+              "does": "Keeps copies near visitors and passes on the rest",
+              "kind": "part",
+              "col": 1,
+              "row": 0
+            },
+            {
+              "id": "s3",
+              "name": "File store",
+              "type": "[S3]",
+              "does": "Original images and PDFs",
+              "kind": "store",
+              "col": 2,
+              "row": 0
+            },
+            {
+              "id": "lb",
+              "name": "Load balancer",
+              "type": "[Application Load Balancer]",
+              "does": "Checks health, spreads requests",
+              "kind": "part",
+              "col": 1,
+              "row": 1
+            },
+            {
+              "id": "a",
+              "name": "Zone A: 10 copies",
+              "type": "[ECS on Fargate]",
+              "does": "Web application",
+              "kind": "part",
+              "col": 0,
+              "row": 2
+            },
+            {
+              "id": "b",
+              "name": "Zone B: 10 copies",
+              "type": "[ECS on Fargate]",
+              "does": "Web application",
+              "kind": "part",
+              "col": 1,
+              "row": 2
+            },
+            {
+              "id": "c",
+              "name": "Zone C: 10 copies",
+              "type": "[ECS on Fargate]",
+              "does": "Web application",
+              "kind": "part",
+              "col": 2,
+              "row": 2
+            },
+            {
+              "id": "p",
+              "name": "Zone A: primary",
+              "type": "[RDS for PostgreSQL]",
+              "does": "Takes all reads and writes",
+              "kind": "store",
+              "col": 0.5,
+              "row": 3
+            },
+            {
+              "id": "s",
+              "name": "Zone B: standby",
+              "type": "[RDS for PostgreSQL]",
+              "does": "Takes over in 1 to 2 minutes",
+              "kind": "store",
+              "col": 1.5,
+              "row": 3
+            }
+          ],
+          "lines": [
+            {
+              "from": "user",
+              "to": "cdn",
+              "label": "HTTPS"
+            },
+            {
+              "from": "cdn",
+              "to": "s3",
+              "label": "images, HTTPS"
+            },
+            {
+              "from": "cdn",
+              "to": "lb",
+              "label": "everything else, HTTPS"
+            },
+            {
+              "from": "lb",
+              "to": "a"
+            },
+            {
+              "from": "lb",
+              "to": "b"
+            },
+            {
+              "from": "lb",
+              "to": "c"
+            },
+            {
+              "from": "a",
+              "to": "p"
+            },
+            {
+              "from": "b",
+              "to": "p"
+            },
+            {
+              "from": "c",
+              "to": "p"
+            },
+            {
+              "from": "p",
+              "to": "s",
+              "label": "copies"
+            }
+          ],
+          "note": "Lines without a label carry HTTP from the load balancer and SQL over TLS to the database. In a picture with many equal lines, one sentence below it is clearer than six labels.\n\nFind the number 30 from lesson 1.2, and the failover time from lesson 1.3. Then ask what happens to buyers if zone A fails. On Azure, the same picture would use Front Door, Blob Storage, Application Gateway, Container Apps and Azure Database for PostgreSQL."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Classify",
+      "prompt": "Which diagram answers each question: context, container or deployment?\n\n1. Does the mobile app talk directly to the database?\n2. What happens if a data center burns down?\n3. Which other departments must agree before we can start?\n4. Which programming language do I need to know to work on this?",
+      "hint": "Ask how far away you have to stand to see the answer.",
+      "solution": "1. **Container.** It shows which parts talk to each other.\n2. **Deployment.** It shows zones, copies and standby databases.\n3. **Context.** Other departments appear as people or as external systems.\n4. **Container.** It names the technology of each part."
+    },
+    {
+      "kind": "Rewrite",
+      "prompt": "Improve these labels. Invent what you need.\n\n1. Mobile app → API: \"data\"\n2. Shop → Warehouse system: \"integration\"\n3. Report job → Database: \"uses\"",
+      "hint": "Say what happens, in the direction of the arrow. Then add the protocol.",
+      "solution": "For example:\n\n1. \"searches products and places orders, HTTPS and JSON\"\n2. \"sends a CSV file of paid orders every night, SFTP\"\n3. \"reads yesterday's orders at 03:00, SQL\"\n\nLook at the second. \"Integration\" was hiding that the warehouse learns about an order up to a day late. Good labels expose decisions."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Repair `labs/1.4/exercise.mjs` until `node labs/1.4/check.mjs` reports no faults. Then draw it. Which fault could have caused the most damage in a real project, and would the checker have found it if it were written differently?",
+      "hint": "Go through the list from top to bottom. For the cache, look for a number that justifies it.",
+      "solution": "See `labs/1.4/solution.mjs`. The line to the cache is removed, because nothing in the numbers asks for one.\n\nThe missing connection to the email provider is a strong candidate. Without it, nobody has decided how buyers receive their tickets. The checker found it because the box was there. If the author had forgotten the box as well, the checker would have been satisfied. Only a person who knows the business would ask, \"And how do people get their tickets?\""
+    },
+    {
+      "kind": "Find the gap",
+      "prompt": "This is the story of a refund:\n\n1. The organizer cancels an event.\n2. The web application finds all orders for it.\n3. For each order, it asks the payment provider for a refund.\n4. It marks the order as refunded.\n5. It sends an email.\n\nAn event has 15,000 orders. Stop after each step and ask what happens if the application crashes there. Name the worst case, and one change that improves it.",
+      "hint": "How long do 15,000 refunds take at 200 ms each? And what does the application know after a restart?",
+      "solution": "15,000 × 0.2 seconds is 50 minutes, so a crash or a new release in the middle is likely.\n\nThe worst moment is between 3 and 4. The money is refunded and the order does not say so. After a restart, the application refunds it again.\n\nTwo changes help. Save \"refund requested\" **before** calling the provider, so that a restart knows which orders are uncertain. And send the provider a unique key for each order, so that a repeated request has no second effect. This is called **idempotency**, and lesson 5.2 is about it.\n\nIt also should not happen while the organizer waits for a page to load. This is background work, and a reason for a queue."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "**Brief.** \"We rent bicycles in a large city. People find a bicycle on a map, unlock it with their phone and pay by the minute.\"\n\nYou asked questions and learned:\n\n- 20,000 bicycles. Each sends its position every 30 seconds, as a record of 100 bytes.\n- 80,000 rides per day. 15% of them start between 8:00 and 9:00.\n- Unlocking must feel immediate, and a rider in the rain is not patient.\n- The map may be a little out of date.\n- The city requires ride history for one year. It does not require every position.\n\nHow many positions arrive per second? How many gigabytes of positions per day? How many rides start per second in the busiest hour? Round the first to a whole number and give one decimal for the others.",
+      "check": {
+        "labels": [
+          "Positions per second",
+          "Gigabytes per day",
+          "Rides per second"
+        ],
+        "values": [
+          667,
+          5.8,
+          3.3
+        ],
+        "tolerance": 0.06
+      },
+      "hint": "20,000 ÷ 30 gives the first. 15% of 80,000 rides start within 3,600 seconds.",
+      "solution": "20,000 ÷ 30 is about **667 per second**. Over a day that is 57.6 million records of 100 bytes, or about **5.8 GB**. 12,000 rides in 3,600 seconds are about **3.3 per second**.\n\nCompare this with Encore. Here the writes come from machines, they never stop, and there are about 200 of them for each ride. If you keep every position for a year, you store about 2.1 TB that nobody asked for."
+    },
+    {
+      "kind": "Draw",
+      "prompt": "Draw a container diagram for the bicycle service. Copy `labs/1.4/exercise.mjs` to `bikes.mjs` in the course folder, replace its content, and check it with `node labs/1.4/check.mjs bikes.mjs`. Decide first: do positions and rides belong in the same place?",
+      "hint": "Consider how each is used. Who reads a position from ten minutes ago? Who reads a ride from ten months ago?",
+      "solution": "One defensible design has these parts:\n\n- **Mobile app:** shows the map, unlocks bicycles and shows the price.\n- **Rental application:** starts and ends rides, calculates prices. 3 rides per second are easy for it.\n- **Position receiver:** accepts 667 small messages per second. It is separate because its load is different and because a problem there must not stop anyone from unlocking.\n- **Position store:** keeps the **latest** position of each bicycle. That is 20,000 rows, updated in place.\n- **Ride database:** relational. It holds rides, payments and the state of each bicycle, kept for a year or longer.\n- **Payment provider** and **bicycle lock network:** external systems.\n\nA single application with one database could carry this load too. 667 small updates per second are well within reach of an ordinary relational database. If you chose that and wrote down when you would split it, your design is as good as this one, and cheaper."
+    },
+    {
+      "kind": "Design",
+      "prompt": "Complete the one-page design for the bicycle service, using the nine headings from the lesson. Spend most of your time on sections 5, 6 and 8. Then ask a colleague to attack it, or wait a day and attack it yourself.",
+      "hint": "For the failure section, start with the rider: the phone has no signal, the lock does not answer, the payment provider is down.",
+      "solution": "Compare your page with these points. You do not need the same answers.\n\n- **Requirements:** 99% of unlock requests open the lock within 3 seconds. The map is at most 1 minute old. Every ride is charged exactly once.\n- **Main story:** scan, check the account, mark the bicycle as in use, send the unlock command, receive the confirmation from the lock, start the clock. If the confirmation never comes, **do not** start the clock.\n- **Failure:** when the payment provider is down, let known customers ride and charge them later. When the position receiver is down, the map is old and rentals continue. When the ride database is down, nobody can start a ride, so this is the part that needs a standby in another zone.\n- **Left out:** a history of positions. Nobody needs it, it is the largest data in the system, and it shows where people go. Not storing it is the cheapest protection.\n- **Open questions:** how long does the lock network take on a bad day? What happens to a ride when the phone's battery dies?\n\n**Checkpoint for Part 1.** If you could produce a page like this in about 45 minutes, with numbers you can defend, you are ready for Part 2."
+    }
+  ]
+}

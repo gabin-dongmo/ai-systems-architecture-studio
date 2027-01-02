@@ -1,0 +1,146 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Numbers before boxes",
+  "media": null,
+  "topics": "availability, nines, downtime, hard and soft dependencies, redundancy, availability zone, static stability, health check, fail open, failover, recovery time, graceful degradation, SLA",
+  "question": "A colleague says: \"We run two copies of everything, so we have no single point of failure.\" What do you ask?",
+  "answer": "Ask four things. Can one copy carry the peak alone? If not, losing one takes down the other. What do the copies share: a zone, a database, a deployment, a certificate? Who notices that a copy is dead, how quickly, and does anything switch by itself? And when did you last turn one off on purpose to find out? The last question is the best one, because redundancy that has never been tested is a hope.",
+  "sources": [
+    [
+      "Availability, in the AWS Well-Architected reliability pillar",
+      "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html"
+    ],
+    [
+      "Static stability using Availability Zones (Amazon Builders' Library)",
+      "https://builder.aws.com/content/3K9SiqiJ369TGkkGzqPM95BuYWI/static-stability-using-availability-zones"
+    ],
+    [
+      "Implementing health checks (Amazon Builders' Library)",
+      "https://builder.aws.com/content/3Ev53O39izHCtWLzp4XU6t8PC1O/implementing-health-checks"
+    ],
+    [
+      "Failing over a Multi-AZ DB instance (Amazon RDS)",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html"
+    ],
+    [
+      "Amazon Compute Service Level Agreement",
+      "https://aws.amazon.com/ec2-sla/"
+    ]
+  ],
+  "activity": {
+    "prompt": "The email provider is down for an hour. Encore sends each ticket by email as the last step of the purchase. What should happen?",
+    "choices": [
+      {
+        "label": "The purchase fails, and the buyer is asked to try again later",
+        "feedback": "The buyer has already paid. A part that is not essential has stopped the part that earns money."
+      },
+      {
+        "label": "The purchase succeeds. The ticket is shown on the website, and the email is sent later",
+        "feedback": "Yes. Email becomes a soft dependency. Something must remember to send it later, and that is one of the first good reasons for a queue."
+      },
+      {
+        "label": "Encore switches to a second email provider",
+        "feedback": "It can work, but now you maintain two providers, and the purchase still depends on email. Remove the dependency first."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 3,
+      "kind": "chain",
+      "title": "Find the weakest link",
+      "prompt": "Buying a ticket needs all four parts. Bars show the downtime that each part causes in 30 days. The formula assumes that copies fail independently and that switching takes no time.",
+      "parts": [
+        {
+          "name": "Load balancer",
+          "percent": 99.99
+        },
+        {
+          "name": "Application",
+          "percent": 99.5
+        },
+        {
+          "name": "Database",
+          "percent": 99.5
+        },
+        {
+          "name": "Payment provider",
+          "percent": 99.9
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "You promise 99.95% availability, measured over 30 days. How many minutes of downtime is that? Give one decimal.",
+      "check": {
+        "labels": [
+          "Minutes"
+        ],
+        "values": [
+          21.6
+        ],
+        "tolerance": 0.1
+      },
+      "hint": "30 days have 43,200 minutes. How many of them are 0.05%?",
+      "solution": "43,200 × 0.0005 is **21.6 minutes**. One slow database failover and one bad release can use up all of it."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "A page calls 5 services one after another, and fails if any of them fails. Each is 99.9% available. What is the availability of the page, in percent? Give two decimals.",
+      "check": {
+        "labels": [
+          "Percent"
+        ],
+        "values": [
+          99.5
+        ],
+        "tolerance": 0.01
+      },
+      "hint": "`0.999 ** 5`",
+      "solution": "`0.999 ** 5` is about 0.995, so **99.50%**. Every team met its target, and the page is down five times longer than any of them."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "A service must carry 1,800 requests per second. One copy handles 200, and you want copies to be at most 60% busy, even after losing a zone. How many copies do you start in total with 2 zones? And with 3?",
+      "check": {
+        "labels": [
+          "With 2 zones",
+          "With 3 zones"
+        ],
+        "values": [
+          30,
+          24
+        ],
+        "tolerance": 0.01
+      },
+      "hint": "First find the copies needed for the load: 1,800 ÷ 120. Then make sure that the zones that remain hold that many. You cannot run half a copy.",
+      "solution": "The load needs 15 copies. With 2 zones, one zone must hold all 15, so you start **30**. With 3 zones, two must hold 15. That is 7.5 each, so 8, and you start **24**.\n\nA third zone saves 6 copies here. More than three zones saves less each time."
+    },
+    {
+      "kind": "Predict",
+      "prompt": "Every server's `/health` runs a query against the database. During a sale, the database becomes slow, and the query takes longer than the health check allows. Describe the next two minutes. Assume that the load balancer does not fail open.",
+      "hint": "Follow one server first. Then remember that all of them share the database.",
+      "solution": "Some servers fail their checks and are removed. Their traffic moves to the others, which now ask even more of the database. They fail too. Soon no server is left, and the whole shop is down, including pages that came from memory.\n\nWithout traffic, the database recovers. The servers pass their checks, all the traffic returns at once, and it starts again.\n\nThis is a **cascading failure**. The repair is to let the load balancer check only the server itself, and to limit how much work the database accepts, as in lesson 1.2."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Complete `labs/1.3/exercise.mjs` until `node labs/1.3/check.mjs` passes. Then find out where the last few failures in `node labs/1.3/run.mjs exercise` come from, and name one way to reduce them. What would it cost?",
+      "hint": "The checks run every 250 ms, and two must fail. What happens to a request that is sent to B in the meantime?",
+      "solution": "```js\nget healthy() {\n  const ok = this.#names.filter(name => this.#state.get(name).ok);\n  return ok.length ? ok : [...this.#names];\n}\n```\n\nSee `labs/1.3/solution.mjs` for `report`.\n\nThe failures happen between the crash and the second failed check, which is up to half a second here. You could check more often or react to the first failure. Then a short hiccup removes a healthy server, and the others must carry its load.\n\nYou could also retry a failed request on another server. For reading a page this is safe. For a payment it may charge somebody twice, which is why Part 5 spends a whole lesson on it."
+    },
+    {
+      "kind": "Find the flaw",
+      "prompt": "A team presents this plan: \"We run in one zone to save money. If it fails, a script starts everything in another zone. Starting takes 10 minutes, so we can promise 99.9%.\" Find at least three problems.",
+      "hint": "99.9% allows 43 minutes per month. What else has to go right within that time?",
+      "solution": "- The 10 minutes begin only after someone or something has noticed and decided. That time is missing.\n- When a zone fails, many customers start servers in the others at the same moment. You may not get them.\n- The script does not mention data. Is there a current copy of the database in the other zone?\n- Has the script ever been run? A recovery plan that nobody has practiced usually fails on a small detail, such as a missing permission.\n- One zone failure could use a quarter of the month's budget at best. Ordinary problems, such as bad releases, need the rest.\n\nFor an internal tool the plan may still be right. The promise is the problem, not the saving."
+    },
+    {
+      "kind": "Decide",
+      "prompt": "A hospital asks you to design appointment booking. Reception works from 7:00 to 19:00 on weekdays. Patients can also book online at any time. If the system is down, reception uses paper, and somebody types it in later. Write availability targets, with reasons and a trigger for reviewing them.",
+      "hint": "Separate the two groups of users. What does an hour cost each of them, and what can they do instead?",
+      "solution": "One defensible answer:\n\n- **Reception, weekdays from 7:00 to 19:00:** 99.9% of requests succeed in any 30 days. Paper works for an hour, but not for a day.\n- **Online booking:** 99.5%. Patients can come back later or call.\n- **Design:** two zones with automatic failover. Maintenance happens at night. A list of today's appointments is saved on the reception computers every 15 minutes, so that paper has something to start from.\n- **Consequences:** online booking is sometimes unavailable at night, and the saved list contains private data that must be protected.\n- **Revisit when:** the hospital moves urgent appointments into the system, or reception uses paper more than twice in three months.\n\nThe saved list may be the best part of this design. It costs almost nothing and removes most of the harm."
+    }
+  ]
+}

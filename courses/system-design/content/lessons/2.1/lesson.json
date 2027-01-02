@@ -1,0 +1,170 @@
+{
+  "format": "simple",
+  "subject": "Part 2 · Cloud foundations",
+  "media": null,
+  "topics": "region, availability zone, edge location, data residency, shared responsibility, managed service, budget, spend limit, credits, multi-factor authentication, temporary credentials, root user, S3, AWS, Azure",
+  "question": "A small company asks you to move its customer database to the cloud, \"because then Amazon is responsible for security\". What do you answer?",
+  "answer": "Part of that is true. The provider becomes responsible for the building, the machines and, with a managed database, the operating system. The company keeps the parts that fail most often in practice: who has access, which passwords and keys exist, whether the database can be reached from the internet, whether backups can be restored, and the data itself. It is also still the company that must answer to its customers. Moving can make them safer, if they use the time they save to look after that shorter list.",
+  "sources": [
+    [
+      "Compare AWS sign-up options",
+      "https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html"
+    ],
+    [
+      "Sign up for AWS (new)",
+      "https://docs.aws.amazon.com/accounts/latest/reference/sign-in-new.html"
+    ],
+    [
+      "AWS regions for your projects",
+      "https://docs.aws.amazon.com/accounts/latest/reference/project-regions.html"
+    ],
+    [
+      "Create a spend limit in AWS Settings",
+      "https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html"
+    ],
+    [
+      "Managing your costs with AWS Budgets",
+      "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+    ],
+    [
+      "Earning additional credits",
+      "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans-activities.html"
+    ],
+    [
+      "Installing the AWS CLI",
+      "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html"
+    ],
+    [
+      "Signing in with aws login",
+      "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html"
+    ],
+    [
+      "AWS regions and availability zones",
+      "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+    ],
+    [
+      "Shared responsibility model",
+      "https://aws.amazon.com/compliance/shared-responsibility-model/"
+    ]
+  ],
+  "activity": {
+    "prompt": "A colleague created a test database on Friday and went on holiday. The spending alarm arrives on Sunday. What should you have had in place?",
+    "choices": [
+      {
+        "label": "An alarm with a lower amount",
+        "feedback": "It would have told you earlier. The database would still be running until somebody reacted, and the figures can be half a day old."
+      },
+      {
+        "label": "A separate project for tests, with a hard limit",
+        "feedback": "Yes. In a test project, a pause costs nothing, so a limit is right. It also keeps the accident away from production."
+      },
+      {
+        "label": "A rule that only architects may create databases",
+        "feedback": "It prevents the accident, and it also prevents people from learning and testing. They will find a way around it."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 4,
+      "kind": "match",
+      "title": "Whose job is it?",
+      "prompt": "Encore runs in three ways at once: its application on **virtual machines** (EC2), its orders in a **managed database** (RDS), and its images in **file storage** (S3). Who is responsible for each item?",
+      "options": [
+        "The provider",
+        "You"
+      ],
+      "items": [
+        {
+          "text": "A broken disk in the data center",
+          "answer": "The provider",
+          "why": "The building and the machines are always the provider's."
+        },
+        {
+          "text": "Security updates for Linux on the virtual machines",
+          "answer": "You",
+          "why": "With a virtual machine, you rent an empty computer. Everything above the hardware is yours."
+        },
+        {
+          "text": "Security updates for the operating system under the managed database",
+          "answer": "The provider",
+          "why": "That is what \"managed\" buys. You still choose when updates may restart it."
+        },
+        {
+          "text": "Whether the managed database can be reached from the internet",
+          "answer": "You",
+          "why": "It is a setting, and settings are yours. This one is a common cause of leaks."
+        },
+        {
+          "text": "A former employee who can still sign in",
+          "answer": "You",
+          "why": "The provider cannot know who has left your company."
+        },
+        {
+          "text": "An order form that lets anyone read other people's orders",
+          "answer": "You",
+          "why": "The fault is in your code. No service protects you from it."
+        },
+        {
+          "text": "Keeping copies of each image in several zones",
+          "answer": "The provider",
+          "why": "Standard S3 storage does this for you. On virtual machines you would have to build it."
+        },
+        {
+          "text": "Restoring an image that your own code deleted by mistake",
+          "answer": "You",
+          "why": "The provider did exactly what you asked, in every copy. You have to turn on versions or keep backups."
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Classify",
+      "prompt": "Where does each one live: in a zone, in a region, or worldwide? And what do you have to do so that Encore survives the loss of one zone?\n\n1. A single virtual machine\n2. Files in standard S3 storage\n3. A managed database without a standby\n4. The permissions of your colleagues",
+      "hint": "Who arranges the copies, you or the provider?",
+      "solution": "1. **A zone.** Run at least two in different zones, behind a load balancer, with enough spare capacity.\n2. **A region.** Nothing. The provider already keeps copies in several zones.\n3. **A zone.** Turn on a standby in another zone, and make sure that your application opens new connections after the switch.\n4. **Worldwide.** Nothing.\n\nThis question is worth asking about every new service, before you put it in a design."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Encore needs 6 copies of its application all the time. For a sale, it needs 24 more for 3 hours. There are 4 sales per month. One copy costs $0.05 per hour, which is a practice price. A month has 720 hours.\n\nWhat does it cost per month with extra copies only during sales? And if all 30 run all the time?",
+      "hint": "Count copy-hours first: 6 copies for 720 hours, plus 24 copies for 12 hours.",
+      "solution": "6 × 720 is 4,320 copy-hours, and 24 × 12 is 288. Together they are 4,608, which cost **$230.40**. Thirty copies all month are 21,600 copy-hours, or **$1,080**.\n\nThe extra copies for four sales cost $14.40. This is why lesson 1.2 could afford to start them early and keep them a little longer than necessary.",
+      "check": {
+        "labels": [
+          "Only during sales, in $",
+          "All month, in $"
+        ],
+        "values": [
+          230.4,
+          1080
+        ],
+        "tolerance": 0.5
+      }
+    },
+    {
+      "kind": "Predict",
+      "prompt": "You have $100 in credits and a budget alarm at $10 that **includes** credits. A forgotten database costs $3 per day. When does the alarm tell you? Then predict the same with credits excluded.",
+      "hint": "What does AWS calculate as your cost while credits pay for everything?",
+      "solution": "With credits included, your cost is $0 for about 33 days. On the free plan, the credits are then gone, and the plan ends before the alarm has said a word.\n\nWith credits excluded, usage passes $10 on the fourth day. The email arrives up to about half a day later. You have lost about $12 of credits instead of all of them.\n\nAn alarm must measure what you want to know about. This one should measure **use**, not payment."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Complete `labs/2.1/exercise.mjs` until `node labs/2.1/check.mjs` passes. Then change one thing in `labs/2.1/regions.mjs`: the owners drop their promise about the EU, and email is no longer needed. Which region is chosen, and why not Ohio?",
+      "hint": "Ohio is now allowed by the law and has every service. Which check remains before the price?",
+      "solution": "```js\nconst possible = regions.filter(region => problemWith(region, needs) === null);\nreturn possible.sort((a, b) => a.price - b.price)[0] ?? null;\n```\n\nSee `labs/2.1/solution.mjs` for the rest.\n\nStockholm now has every service you need, but only Germany is within 35 ms of it, so it fails on distance. So does Ohio, which is close to 3% of visitors. **Ireland** is chosen again, this time because of distance.\n\nYour limit of 35 ms made that decision. If nobody can say why it is 35 and not 40, ask again. With 40 ms, Stockholm would win."
+    },
+    {
+      "kind": "Do",
+      "prompt": "Run the four steps in your own account: `look`, `alarm`, `store` and `clean`. Between `store` and `clean`, find your bucket in the AWS console and answer: in which region is it, who can read it, and what would you have to change to make it public? Do not change it.",
+      "hint": "Look at the **Permissions** tab of the bucket.",
+      "solution": "The bucket is in your project's region, and its name contains your account number and that region.\n\nYou and others with access to your account can read it. To make it public, you would have to do two separate things: turn off **Block Public Access**, and add a policy that allows everybody to read. AWS makes this difficult on purpose.\n\nEncore's images do have to reach everybody. In lesson 4.2, the CDN will read them from a bucket that stays private."
+    },
+    {
+      "kind": "Decide",
+      "prompt": "A doctor's practice in Canada wants online appointments. Its lawyer says that patient data must stay in Canada. The developer has signed up with the new AWS sign-up and received a project in Ohio. Write the decision, with what has to happen next.",
+      "hint": "Which of the four questions ends the discussion? And is the developer's account the right kind?",
+      "solution": "The first question decides: the data must stay in Canada, so a project in Ohio cannot be used for patient data.\n\nOne defensible answer:\n\n- **Decision:** use the AWS region in Canada (Central), `ca-central-1`, in an account that lets you choose the region. AWS calls that sign-up \"advanced\", and it recommends it for regulated data. Keep the Ohio project for experiments with invented patients.\n- **Why:** the new sign-up assigns the region. Activating the advanced features later would also open Canada, but it cannot be undone, and starting with the right account is cleaner.\n- **Consequences:** that kind of account has no spend limit, so use alarms and a monthly check. You manage the root user and permissions yourself.\n- **Ask the lawyer:** do backups, log files and email count as patient data? Each of them could leave the country without anyone noticing.\n- **Revisit when:** the law changes, or the practice opens in another country.\n\nThe question about log files is the one that most teams forget."
+    }
+  ]
+}

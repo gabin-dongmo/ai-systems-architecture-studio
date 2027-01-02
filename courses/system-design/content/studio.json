@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "studio-f964a26a55e1",
+  "title": "System Design Studio",
+  "lessons": [
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "2.1"
+  ],
+  "tagline": "From developer to cloud architect. Estimate it, break it, then defend the design."
+}

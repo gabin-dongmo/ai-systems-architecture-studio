@@ -1,0 +1,8 @@
+{
+  "format": "simple",
+  "subject": "System design",
+  "question": "When can the editor safely display a saved indicator?",
+  "answer": "Wait for confirmation of the current revision. If a newer edit arrives first, keep its status pending.",
+  "sources": [],
+  "media": null
+}

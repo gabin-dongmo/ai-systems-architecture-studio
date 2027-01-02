@@ -1,0 +1,136 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · Numbers before boxes",
+  "media": null,
+  "topics": "throughput, latency, utilization, capacity, Little's law, percentile, p95, queue, fan-out, overload, goodput, load shedding, autoscaling, scale up, scale out, ADR",
+  "question": "Your service is 92% busy every afternoon. Response times are acceptable, and a manager suggests removing a server to save money. What do you say?",
+  "answer": "At 92% you are already on the steep part of the curve. Removing one of ten servers would put the other nine above 100%, and the queue would grow until the traffic falls. Show the manager the p95 response time at today's load and at the load after the change. Then offer a better way to save: run fewer servers at night, or find the most expensive request and make it cheaper. The same work in less time lowers the load on every server.",
+  "sources": [
+    [
+      "Using load shedding to avoid overload (Amazon Builders' Library)",
+      "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload"
+    ],
+    [
+      "Addressing cascading failures (Google SRE book)",
+      "https://sre.google/sre-book/addressing-cascading-failures/"
+    ],
+    [
+      "Handling overload (Google SRE book)",
+      "https://sre.google/sre-book/handling-overload/"
+    ],
+    [
+      "M/M/c queue, the model behind the experiment (Wikipedia)",
+      "https://en.wikipedia.org/wiki/M/M/c_queue"
+    ]
+  ],
+  "activity": {
+    "prompt": "During a sale, the application servers are 30% busy, the database is 98% busy, and pages are slow. What do you do first?",
+    "choices": [
+      {
+        "label": "Double the number of application servers",
+        "feedback": "They are mostly waiting already. Twice as many would open twice as many connections to a database that has nothing left to give."
+      },
+      {
+        "label": "Find the queries that use most of the database's time, and limit how many run at once",
+        "feedback": "Yes. Work on the bottleneck. Reduce its work, and protect it with a limit until you have."
+      },
+      {
+        "label": "Make the clients retry faster",
+        "feedback": "That sends more work to the component that is already full."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 3,
+      "kind": "load",
+      "title": "The price of being busy",
+      "prompt": "The dashed line is capacity. Raise the arrivals from 40 to 75 in small steps. Then bring the response time back down in two different ways: with more workers, and with less work per request.",
+      "rate": 40,
+      "workers": 4,
+      "service": 50
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Calculate",
+      "prompt": "A service receives 120 requests per second. Each takes 250 ms on average. How many are in progress at any moment?",
+      "check": {
+        "labels": [
+          "Requests in progress"
+        ],
+        "values": [
+          30
+        ],
+        "tolerance": 0.01
+      },
+      "hint": "Use Little's law, with the time in seconds.",
+      "solution": "120 × 0.25 is **30**. If each holds a database connection for the whole time, a pool of 20 connections is too small, even though nothing looks slow."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "An application has 8 workers, and each request needs 40 ms of a worker's time. What is its capacity? At 150 requests per second, how busy is it, in percent?",
+      "check": {
+        "labels": [
+          "Requests per second",
+          "Percent busy"
+        ],
+        "values": [
+          200,
+          75
+        ],
+        "tolerance": 0.01
+      },
+      "hint": "How many 40 ms pieces fit into one second?",
+      "solution": "One worker finishes 1,000 ÷ 40, or 25 per second. Eight finish **200**. 150 ÷ 200 is **75%**."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "To show a page, one service calls 10 others. Each call is slow 1% of the time, independently. What percentage of pages contains at least one slow call? Give one decimal.",
+      "check": {
+        "labels": [
+          "Percent"
+        ],
+        "values": [
+          9.6
+        ],
+        "tolerance": 0.1
+      },
+      "hint": "First find the chance that all 10 calls are quick: `0.99 ** 10`.",
+      "solution": "`1 - 0.99 ** 10` is about 0.096, so **9.6%**. Each team reports that 99% of its calls are quick, and almost one page in ten is slow."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "Encore needs 20 copies of its application during a sale. They run in 3 **availability zones**, groups of data centers built so that one can fail without the others. If one zone fails, the other two must still provide 20 copies. How many copies do you start in total?",
+      "check": {
+        "labels": [
+          "Copies"
+        ],
+        "values": [
+          30
+        ],
+        "tolerance": 0.01
+      },
+      "hint": "The two remaining zones must hold 20 between them.",
+      "solution": "Each zone needs 10, so you start **30**. You pay for 50% more than you need, to survive the loss of a zone. With 2 zones it would be 20 in each, or 40. Spreading over more zones makes the spare capacity cheaper."
+    },
+    {
+      "kind": "Predict",
+      "prompt": "A supermarket can give each of 4 cashiers a separate line, or send everyone into one shared line. Cashiers are 75% busy in both cases. Which is faster, and why? Test it in the experiment: compare 1 worker with 15 arrivals per second, and 4 workers with 60. Keep the work at 50 ms.",
+      "hint": "When does a cashier stand idle while somebody waits?",
+      "solution": "The shared line is much faster. With 1 worker and 15 arrivals, 95% finish within about 600 ms. With 4 workers and 60 arrivals, it is about 210 ms.\n\nWith separate lines, one cashier can be idle while people wait at another. A shared line never wastes a free worker. This is why a load balancer that sends each request to the **least busy** server often beats one that simply takes turns, and why a few large pools are usually better than many small ones."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Complete `labs/1.2/exercise.mjs` until `node labs/1.2/check.mjs` passes. Then compare `node labs/1.2/run.mjs 300` with `node labs/1.2/run.mjs 300 1 exercise`. Why is the longest wait now so short?",
+      "hint": "Compare the number of busy workers with `workers`, and the length of the queue with `maxQueue`. Refuse only when both are full.",
+      "solution": "```js\nif (this.#busy >= this.workers && this.#waiting.length >= this.maxQueue) {\n  return Promise.reject(new QueueFull());\n}\n```\n\nThe run allows 40 waiting requests. The workers finish about 200 per second, so the last in line waits about 40 ÷ 200, or 0.2 seconds. **A queue limit is really a limit on waiting time.** Choose it from the time your callers will accept.\n\nNext step, if you want one: the workers still do work for callers who have left. How could the service notice and skip those requests?"
+    },
+    {
+      "kind": "Decide",
+      "prompt": "Encore's checkout calls a payment provider that normally answers in 300 ms. Sometimes it takes 20 seconds. The checkout handles 50 requests per second with 100 workers, and a worker waits while the provider works. Write an ADR that protects the rest of the shop.",
+      "hint": "Use Little's law for the normal case and for the bad case.",
+      "solution": "Normally 50 × 0.3, or 15 workers are waiting. In the bad case it would be 50 × 20, or 1,000, and there are only 100. Within about 2 seconds the whole shop stops, including pages that have nothing to do with payment.\n\nOne defensible answer:\n\n- **Decision:** wait at most 3 seconds for the provider, and let at most 40 workers wait for it at once. Beyond that, answer \"payment is busy\" immediately and keep the seat reserved for 5 minutes.\n- **Why:** 40 is more than twice the normal need, and it leaves 60 workers for everything else.\n- **Consequences:** some payments that would have succeeded after 3 seconds are reported as unknown. We must ask the provider later what really happened, or we may charge somebody twice.\n- **Revisit when:** more than 0.5% of payments reach the time limit in a week.\n\nThat third line opens a new problem: how to retry a payment safely. Part 5 is about it."
+    }
+  ]
+}
