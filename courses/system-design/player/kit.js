@@ -427,7 +427,44 @@ function diagram(config) {
   show();
   return root;
 }
-const lab = config => ({trace, estimate, load, chain, diagram})[config.kind](config);
+// Sort statements. Every answer explains itself at once.
+function match(config) {
+  const root = frame(config), list = el('ol', null, 'match'), score = el('p', null, 'labmessage');
+  score.setAttribute('role', 'status');
+  let right, done;
+  function start() {
+    right = done = 0;
+    score.textContent = '';
+    list.replaceChildren(...config.items.map(item => {
+      const row = el('li'), id = 'match' + (++serial), text = inline(el('p'), item.text), group = el('div', null, 'matchchoices'), why = el('p', null, 'matchwhy');
+      text.id = id;
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-labelledby', id);
+      why.setAttribute('role', 'status');
+      for (const name of config.options) {
+        const option = button(name, () => {
+          const ok = name === item.answer;
+          for (const other of group.children) {
+            other.disabled = true;
+            other.setAttribute('aria-pressed', other === option);
+            if (other.textContent === item.answer) other.classList.add('answer');
+          }
+          inline(why, (ok ? '**Yes.** ' : `**No, ${item.answer[0].toLowerCase() + item.answer.slice(1)}.** `) + item.why);
+          right += ok;
+          if (++done === config.items.length) score.textContent = `${right} of ${done} right.`;
+        });
+        option.setAttribute('aria-pressed', 'false');
+        group.append(option);
+      }
+      row.append(text, group, why);
+      return row;
+    }));
+  }
+  root.append(list, score, button('Start over', start));
+  start();
+  return root;
+}
+const lab = config => ({trace, estimate, load, chain, diagram, match})[config.kind](config);
 
 function number(text) {
   const value = text.trim().replace(/[−–]/g, '-').replace(/%$/, '').replace(/(\d)[ ,](?=\d{3}\b)/g, '$1').replace(',', '.');

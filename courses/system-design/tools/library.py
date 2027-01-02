@@ -326,8 +326,8 @@ def exercises(meta: Record, row: Record, sections: int) -> None:
             words(item, "title", "prompt")
             and type(item.get("section")) is int
             and 1 <= item["section"] <= sections
-            and item.get("kind") in ("trace", "chain", "diagram", *LAB_NUMBERS),
-            "Give each lab a section number, title, prompt and kind (trace, estimate, load, chain or diagram).",
+            and item.get("kind") in ("trace", "chain", "diagram", "match", *LAB_NUMBERS),
+            "Give each lab a section number, title, prompt and kind (trace, estimate, load, chain, diagram or match).",
         )
         if item["kind"] == "trace":
             runs = item.get("scenarios")
@@ -353,6 +353,20 @@ def exercises(meta: Record, row: Record, sections: int) -> None:
                     for part in parts
                 ),
                 f"Give each part a name and a percent from {CHAIN_PERCENT}.",
+            )
+        elif item["kind"] == "match":
+            options, items = item.get("options"), item.get("items")
+            ensure(
+                isinstance(options, list)
+                and len(options) >= 2
+                and strings(options, len(options))
+                and isinstance(items, list)
+                and bool(items)
+                and all(
+                    words(x, "text", "answer", "why") and x["answer"] in options
+                    for x in items
+                ),
+                "Give a match lab at least two options, and items with text, answer and why.",
             )
         elif item["kind"] == "diagram":
             views = item.get("views")

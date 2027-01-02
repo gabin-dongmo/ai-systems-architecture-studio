@@ -2,7 +2,7 @@
 
 A hands-on course that takes a developer from first estimates to designing cloud systems as an architect. Open [index.html](index.html) in a browser. Keep the folders together. The lessons work offline.
 
-**Ready now:** all of Part 1, lessons 1.1 to 1.4. The full path has 40 lessons in nine parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
+**Ready now:** all of Part 1, and lesson 2.1. The full path has 40 lessons in nine parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
 
 | Part | Subject |
 | --- | --- |
@@ -18,7 +18,7 @@ A hands-on course that takes a developer from first estimates to designing cloud
 
 ## Run the code labs
 
-You need Node.js 20 or newer. The labs for Part 1 are free and need no cloud account.
+You need Node.js 20 or newer. The labs for Part 1 are free and need no cloud account. From lesson 2.1 on, `cloud.mjs` labs use your own AWS account. They print every command, and each has a `clean` step.
 
 ```sh
 node labs/1.1/check.mjs

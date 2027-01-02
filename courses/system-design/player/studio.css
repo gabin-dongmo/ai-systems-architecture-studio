@@ -458,3 +458,11 @@ select#casepick{margin-top:15px;max-width:100%;width:100%;font-size:1rem;padding
 .swatch.outside {border-style:dashed}
 .lab h4 {margin:10px 0 0;color:var(--title)}
 @media (max-width:640px){.chaincontrols label {flex-basis:100%}}
+.match {list-style:none;padding:0;margin:14px 0;display:grid;gap:14px}
+.match li {padding-top:12px;border-top:1px solid var(--line)}
+.matchchoices {display:flex;flex-wrap:wrap;gap:8px;margin-top:7px}
+.matchchoices button {padding:7px 13px;border:1px solid #bdcec5;border-radius:6px;background:white}
+.matchchoices button:disabled {color:var(--muted)}
+.matchchoices button[aria-pressed=true] {border:2px solid var(--muted);padding:6px 12px}
+.matchchoices button.answer {background:var(--mint);border-color:var(--green);color:var(--green);font-weight:650}
+.matchwhy:not(:empty) {margin-top:7px;font-size:.95rem}

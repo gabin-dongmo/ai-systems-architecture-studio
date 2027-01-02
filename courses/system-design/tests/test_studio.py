@@ -187,6 +187,8 @@ class StudioCommands(unittest.TestCase):
         ]
         view = {"name": "N", "note": "Why.", "boxes": boxes, "lines": [{"from": "a", "to": "b"}]}
         diagram = {**intro, "kind": "diagram", "views": [view]}
+        item = {"text": "A disk breaks", "answer": "You", "why": "Because."}
+        match = {**intro, "kind": "match", "options": ["You", "They"], "items": [item]}
         problem = {
             "kind": "Calculate",
             "prompt": "Add.",
@@ -194,7 +196,7 @@ class StudioCommands(unittest.TestCase):
             "check": {"labels": ["Sum"], "values": [1], "tolerance": 0.5},
         }
         source.write_text(
-            json.dumps({**original, "labs": [trace, load, estimate, chain, diagram], "problems": [problem]}),
+            json.dumps({**original, "labs": [trace, load, estimate, chain, diagram, match], "problems": [problem]}),
             encoding="utf-8",
         )
         self.command("build")
@@ -215,6 +217,7 @@ class StudioCommands(unittest.TestCase):
             {"labs": [{**chain, "parts": [{"name": "Database", "percent": 12}]}]},
             {"labs": [{**diagram, "views": [{**view, "lines": [{"from": "a", "to": "x"}]}]}]},
             {"labs": [{**diagram, "views": [{**view, "boxes": [boxes[0], boxes[0]]}]}]},
+            {"labs": [{**match, "items": [{**item, "answer": "Nobody"}]}]},
             {"problems": [{**problem, "solution": ""}]},
             {"problems": [{**problem, "check": {"labels": ["Sum"], "values": []}}]},
         ):
@@ -231,10 +234,13 @@ class StudioCommands(unittest.TestCase):
                 [node, *args], cwd=self.path, capture_output=True, text=True, timeout=60
             )
 
-        for lesson in ("1.1", "1.2", "1.3", "1.4"):
+        for lesson in ("1.1", "1.2", "1.3", "1.4", "2.1"):
             check = f"labs/{lesson}/check.mjs"
             self.assertIn("to go", run(check).stdout)
             self.assertEqual(run(check, "solution").returncode, 0)
+
+        # Cloud labs explain themselves and do nothing without a step.
+        self.assertIn("Usage", run("labs/2.1/cloud.mjs").stdout)
 
         # Health checks: fewer failures when one server dies, and none when all look ill.
         def failed(*args: str) -> int:

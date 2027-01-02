@@ -19,8 +19,10 @@
       },
       {
         "title": "Part 2 · Cloud foundations",
-        "refs": [],
-        "text": "Put Encore in the cloud, on purpose and within a budget.\n\n- 2.1 Regions, zones, shared responsibility and a spending alarm\n- 2.2 Virtual machines, containers or functions\n- 2.3 Networks and load balancers\n- 2.4 Identity, permissions and secrets\n- 2.5 Infrastructure as code\n\n**Checkpoint.** You can create the whole environment with one command, explain each line of the bill and delete everything again."
+        "refs": [
+          "2.1"
+        ],
+        "text": "Put Encore in the cloud, on purpose and within a budget.\n\n- 2.1 Regions, responsibility and a spending alarm\n- 2.2 Virtual machines, containers or functions\n- 2.3 Networks and load balancers\n- 2.4 Identity, permissions and secrets\n- 2.5 Infrastructure as code\n\n**Checkpoint.** You can create the whole environment with one command, explain each line of the bill and delete everything again."
       },
       {
         "title": "Part 3 · Data",
@@ -73,11 +75,11 @@
         "text": "Install Node.js 20 or newer. Open a terminal in the folder that contains this course's `index.html`. Then check that a lab runs:\n\n```sh\nnode labs/1.2/run.mjs 100\n```\n\nThe labs for Part 1 need no packages, no internet connection and no account. The service they start accepts connections only from your own computer and stops by itself.\n\nYour numbers will differ a little from the ones in the lessons, because arrivals are random and every computer is different. Close heavy programs if the results jump around."
       },
       {
-        "title": "Before you open a cloud account",
+        "title": "Work in the cloud",
         "refs": [
-          "1.1"
+          "2.1"
         ],
-        "text": "**Wait until Part 2.** A new AWS account on the free plan closes after 6 months, or earlier if its credits run out. Opening it now would use up weeks you need later.\n\nWhat AWS offers new customers, checked on 1 January 2027:\n\n- $100 in credits when you sign up, and up to $100 more for trying certain services\n- a **free plan**, which does not charge you but leaves out some services\n- a **paid plan**, which offers everything and charges you for what the credits do not cover\n\nOn the free plan, AWS keeps your data for 90 days after the account closes. You can upgrade during that time. Check the current terms before you sign up. The link is in the sources of lesson 1.1.\n\nLesson 2.1 starts with the account, a second sign-in factor and a spending alarm. Only then does it create anything."
+        "text": "From Part 2 on, some labs create real things in your AWS account. Lesson 2.1 opens the account, and you can do its first half without one.\n\n**Start when you can continue.** The free plan of a new AWS account lasts 6 months, or until its credits are used up. After that the account closes, and AWS keeps your data for 90 more days.\n\nThe rules for every cloud lab in this course:\n\n- It tells you what it creates and what that costs, before you start.\n- It prints each AWS command that it runs.\n- It ends with a command that deletes what it created. Run it on the same day.\n\nSet the spending alarm from lesson 2.1 before anything else:\n\n```sh\naws login\nnode labs/2.1/cloud.mjs alarm you@example.org\n```\n\nYour sign-in ends after at most 12 hours. If a command says that you are not signed in, run `aws login` again."
       }
     ]
   },
