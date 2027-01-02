@@ -1,0 +1,116 @@
+{
+  "format": "simple",
+  "subject": "Part 1 · The agent loop",
+  "media": null,
+  "topics": "workflow, agent, autonomy, compounding errors, cost, authority levels, architecture decision record",
+  "question": "Your manager asks for \"an AI agent\" that reads supplier invoices by email and enters them in the accounting system. What would you propose, and why?",
+  "answer": "Propose a workflow. The steps are known: receive, extract, validate, enter. One model call extracts the fields, and code checks the totals, the supplier and duplicates. Anything that fails a check goes to a person. An agent would add cost and unpredictability without handling any case that you cannot list. You might add one later to investigate the invoices that fail.",
+  "sources": [
+    [
+      "Building effective agents (Anthropic)",
+      "https://www.anthropic.com/engineering/building-effective-agents"
+    ],
+    [
+      "Demystifying evals for AI agents (Anthropic)",
+      "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+    ],
+    [
+      "AI Systems Architecture Studio, complete library with lessons 04.1 to 04.7 (Nnenna Ndukwe)",
+      "https://github.com/nnennandukwe/ai-systems-architecture-studio"
+    ]
+  ],
+  "activity": {
+    "prompt": "After three months, 85% of your agent's runs use the same four tools in the same order. What do you do?",
+    "choices": [
+      {
+        "label": "Leave it. It works",
+        "feedback": "It works, but you pay for a decision on every run that has the same outcome most of the time."
+      },
+      {
+        "label": "Build that path as a workflow and keep the agent for the rest",
+        "feedback": "Yes. The path is known now, so code can own it. It becomes cheaper, faster and easier to test."
+      },
+      {
+        "label": "Remove the agent",
+        "feedback": "The other 15% may be the cases that justified it. Look at them before you decide."
+      }
+    ]
+  },
+  "labs": [
+    {
+      "section": 3,
+      "kind": "steps",
+      "title": "Small errors multiply",
+      "prompt": "Each filled dot is a run in which every step went right. First guess: at 95% per step, how many of 100 runs survive ten steps? Then raise the steps to 20.",
+      "rate": 95,
+      "count": 10,
+      "base": 2000,
+      "added": 500
+    }
+  ],
+  "problems": [
+    {
+      "kind": "Classify",
+      "prompt": "Choose plain code, one model call, a workflow or an agent for each:\n\n1. Tell a customer the delivery date of an order.\n2. Summarize a support conversation for the next colleague.\n3. Translate product texts, then check that every price is unchanged.\n4. Find out why last night's build failed in a repository with 200 modules.",
+      "hint": "Ask whether you can draw the flowchart. If you can, ask how many boxes need a model.",
+      "solution": "1. **Plain code.** It is a lookup.\n2. **One model call.** The input is known, and the output is text.\n3. **A workflow.** The model translates, then code compares the prices.\n4. **An agent**, probably. Each finding changes where to look next, and a person can check the conclusion. If most failures turn out to be flaky tests, handle those with a rule first."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "A run needs 12 steps, and each goes right 96% of the time. With no recovery, what percentage of runs get every step right? Round to a whole number.",
+      "check": {
+        "labels": [
+          "Percent"
+        ],
+        "values": [
+          61
+        ],
+        "tolerance": 0.5
+      },
+      "hint": "Multiply 0.96 by itself 12 times. In JavaScript that is `0.96 ** 12`.",
+      "solution": "`0.96 ** 12` is about 0.613, so **61%**. More than a third of the runs contain at least one mistake."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "You need 90% of runs to get every step right, and a run has 5 steps. How reliable must each step be, in percent? Give one decimal.",
+      "check": {
+        "labels": [
+          "Percent"
+        ],
+        "values": [
+          97.9
+        ],
+        "tolerance": 0.1
+      },
+      "hint": "Find the number that gives 0.9 when multiplied by itself 5 times: `0.9 ** (1 / 5)`.",
+      "solution": "`0.9 ** (1 / 5)` is about 0.979, so **97.9%** per step. If you cannot reach that, use fewer steps or add a check that catches mistakes along the way."
+    },
+    {
+      "kind": "Calculate",
+      "prompt": "An agent solves a task in 75% of attempts. A customer uses it three times on similar tasks. In what percentage of cases does it succeed all three times? Round to a whole number.",
+      "check": {
+        "labels": [
+          "Percent"
+        ],
+        "values": [
+          42
+        ],
+        "tolerance": 0.5
+      },
+      "hint": "This is the same multiplication, applied to whole runs.",
+      "solution": "`0.75 ** 3` is about 0.422, so **42%**. People judge a tool by whether they can rely on it, so \"it worked when I tried it\" is weak evidence. Part 4 shows how to measure this."
+    },
+    {
+      "kind": "Build",
+      "prompt": "Change the workflow in `labs/1.2/compare.mjs` so that it also finds the provider outage. You will need to change `workflow` and the scripted `explain`. How many model calls does it use afterward?",
+      "hint": "Add `run('get_provider_status')` to the reads and put its result in the prompt. Then give `explain` a rule for `major outage`.",
+      "solution": "Add the third read to `Promise.all`, and add `\\n\\nProviders:\\n${status}` to the message. In `explain`, return `Likely cause: card provider outage.` when the text contains `major outage`.\n\nIt still uses **one** model call. You moved a known case from the agent's judgment into code. The workflow now reads one more source on every run, which is cheap here and might not be elsewhere."
+    },
+    {
+      "kind": "Decide",
+      "prompt": "Write an ADR for this case: a bank wants help with disputed card payments. Staff collect data from four systems, apply written rules and write to the customer. 70% of cases follow the same path. A wrong refund is hard to reverse.",
+      "hint": "Separate the two dials. Decide the control flow for the 70% and for the 30%, then decide the authority for each.",
+      "solution": "One defensible answer:\n\n- **Decision:** a workflow for the common path, and a read-only agent that prepares a case file for the rest.\n- **Authority:** both *propose*. A person approves every refund.\n- **Why:** the common path is written down already, so an agent adds nothing there. In the other cases the evidence varies, so choosing what to read is useful. Refunds are hard to reverse, so nothing acts alone.\n- **Consequences:** two designs to maintain, and reviewers can become the bottleneck.\n- **Revisit when:** reviewers accept at least 98% of proposals for one type of case over three months. Then consider automatic refunds for that type, below a fixed amount.\n\nYour numbers can differ. Check that you gave a trigger someone could measure, and that you named what gets worse."
+    }
+  ]
+}
