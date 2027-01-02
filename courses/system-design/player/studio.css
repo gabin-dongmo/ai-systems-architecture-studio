@@ -429,3 +429,32 @@ select#casepick{margin-top:15px;max-width:100%;width:100%;font-size:1rem;padding
 .loadtable {overflow-wrap:normal;word-break:normal;border-collapse:collapse;margin-top:8px;font-size:.9rem;font-variant-numeric:tabular-nums}
 .loadtable th,.loadtable td {text-align:right;padding:5px 0 5px 14px;border-bottom:1px solid var(--line)}
 .loadtable th:first-child,.loadtable td:first-child {text-align:left;padding-left:0}
+.chain {display:grid;gap:14px;margin:16px 0}
+.chaincontrols {display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.chaincontrols label {flex:1 1 11rem}
+.downbar {display:flex;align-items:center;gap:8px;min-height:22px;margin-top:5px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.downbar i {height:12px;background:var(--accent);border-radius:0 4px 4px 0}
+.diagramscroll {overflow-x:auto;background:white;border:1px solid var(--line);border-radius:7px;padding:10px;margin-top:8px}
+.diagram {display:block;width:100%;height:auto;margin:auto;font-size:12.5px}
+.diagram text {fill:var(--text)}
+.diagram rect {fill:white;stroke:var(--muted);stroke-width:1.5}
+.diagram .person rect {fill:#eceaf6;stroke:#3d3a94}
+.diagram .ours rect {fill:var(--green);stroke:var(--green)} .diagram .ours text {fill:white}
+.diagram .part rect {fill:var(--mint);stroke:var(--green)}
+.diagram .store rect {fill:#fbf1dc;stroke:#8a5a00}
+.diagram .outside rect {stroke-dasharray:6 4}
+.diagram .boxname {font-weight:680;font-size:14px}
+.diagram .boxtype {font-size:11.5px}
+.diagram .arrow {stroke:var(--muted);stroke-width:1.4}
+.diagram .arrowhead {fill:var(--muted)}
+.diagram .linelabel {font-size:12px;paint-order:stroke;stroke:white;stroke-width:6px;stroke-linejoin:round}
+.diagramkey {display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}
+.diagramkey span {display:flex;align-items:center;gap:6px}
+.swatch {width:16px;height:12px;border:1.5px solid var(--muted);border-radius:3px;background:white}
+.swatch.person {background:#eceaf6;border-color:#3d3a94;border-radius:7px}
+.swatch.ours {background:var(--green);border-color:var(--green)}
+.swatch.part {background:var(--mint);border-color:var(--green)}
+.swatch.store {background:#fbf1dc;border-color:#8a5a00}
+.swatch.outside {border-style:dashed}
+.lab h4 {margin:10px 0 0;color:var(--title)}
+@media (max-width:640px){.chaincontrols label {flex-basis:100%}}

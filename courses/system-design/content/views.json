@@ -11,7 +11,9 @@
         "title": "Part 1 · Numbers before boxes",
         "refs": [
           "1.1",
-          "1.2"
+          "1.2",
+          "1.3",
+          "1.4"
         ],
         "text": "Turn a vague request into numbers, and let the numbers choose the design.\n\n- 1.1 From a request to numbers and a first design\n- 1.2 Why systems slow down before they are full\n- 1.3 Failure, spare capacity and availability targets\n- 1.4 Draw a design that others can read\n\n**Checkpoint.** Given one sentence about a product, you can produce requirements, an estimate and a first design in 45 minutes."
       },
@@ -64,7 +66,9 @@
         "title": "Set up once",
         "refs": [
           "1.1",
-          "1.2"
+          "1.2",
+          "1.3",
+          "1.4"
         ],
         "text": "Install Node.js 20 or newer. Open a terminal in the folder that contains this course's `index.html`. Then check that a lab runs:\n\n```sh\nnode labs/1.2/run.mjs 100\n```\n\nThe labs for Part 1 need no packages, no internet connection and no account. The service they start accepts connections only from your own computer and stops by itself.\n\nYour numbers will differ a little from the ones in the lessons, because arrivals are random and every computer is different. Close heavy programs if the results jump around."
       },

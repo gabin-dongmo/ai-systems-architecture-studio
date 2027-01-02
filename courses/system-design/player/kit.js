@@ -230,12 +230,6 @@ function queue(rate, workers, service) {
 // Response time as load approaches capacity.
 function load(config) {
   const root = frame(config), now = {rate:config.rate, workers:config.workers, service:config.service};
-  const svg = (name, attributes = {}, text) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', name);
-    for (const [key, x] of Object.entries(attributes)) node.setAttribute(key, x);
-    if (text != null) node.textContent = text;
-    return node;
-  };
   const body = el('div', null, 'labbody'), side = el('div', null, 'labside'), main = el('div');
   const plot = svg('svg', {viewBox:'0 0 420 270', class:'plot', role:'img'});
   const status = el('p', null, 'big'), detail = el('p'), table = el('details'), rows = el('tbody');
@@ -304,7 +298,136 @@ function load(config) {
   root.append(body, table);
   return root;
 }
-const lab = config => ({trace, estimate, load})[config.kind](config);
+const svg = (name, attributes = {}, text) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [key, x] of Object.entries(attributes)) node.setAttribute(key, x);
+  if (text != null) node.textContent = text;
+  return node;
+};
+
+// Minutes of downtime in a 30-day month, in words.
+function downtime(share) {
+  const minutes = share * 43200;
+  if (minutes >= 90) return (minutes / 60).toFixed(1) + ' hours';
+  if (minutes >= 1) return (minutes < 10 ? minutes.toFixed(1) : Math.round(minutes)) + ' minutes';
+  return Math.max(1, Math.round(minutes * 60)) + ' seconds';
+}
+
+// A request that needs every part in turn. Each part can have copies.
+function chain(config) {
+  const root = frame(config), body = el('div', null, 'chain'), result = el('p', null, 'big'), note = el('p');
+  result.setAttribute('role', 'status');
+  const now = config.parts.map(part => ({...part, copies:1, needed:true}));
+  const draws = now.map(part => {
+    const row = el('div', null, 'chainrow'), controls = el('div', null, 'chaincontrols');
+    const need = el('input'), name = el('label', null, 'flex'), share = el('select'), copies = el('select');
+    need.type = 'checkbox';
+    name.append(need, el('b', part.name));
+    share.setAttribute('aria-label', part.name + ', availability of one copy');
+    copies.setAttribute('aria-label', part.name + ', copies');
+    share.append(...[99, 99.5, 99.9, 99.95, 99.99].map(x => { const o = el('option', x + '%'); o.value = x; return o; }));
+    copies.append(...[1, 2, 3].map(x => { const o = el('option', x + (x > 1 ? ' copies' : ' copy')); o.value = x; return o; }));
+    need.onchange = () => { part.needed = need.checked; update(); };
+    share.onchange = () => { part.percent = Number(share.value); update(); };
+    copies.onchange = () => { part.copies = Number(copies.value); update(); };
+    controls.append(name, share, copies);
+    const track = el('div', null, 'downbar'), bar = el('i'), text = el('span');
+    track.append(bar, text);
+    row.append(controls, track);
+    body.append(row);
+    return worst => {
+      need.checked = part.needed;
+      share.value = part.percent;
+      copies.value = part.copies;
+      share.disabled = copies.disabled = !part.needed;
+      const down = (1 - part.percent / 100) ** part.copies;
+      bar.style.width = part.needed ? Math.max(.4, 62 * down / worst) + '%' : '0';
+      text.textContent = part.needed ? downtime(down) : 'not needed for this action';
+    };
+  });
+  function update() {
+    const used = now.filter(part => part.needed);
+    const downs = used.map(part => (1 - part.percent / 100) ** part.copies);
+    const worst = Math.max(...downs, 1e-9), total = 1 - downs.reduce((all, x) => all * (1 - x), 1);
+    draws.forEach(draw => draw(worst));
+    if (!used.length) { result.textContent = 'This action needs nothing, so nothing can stop it.'; note.textContent = ''; return; }
+    result.textContent = `Together: ${(100 * (1 - total)).toFixed(total < .0001 ? 4 : 2)}% available, or ${downtime(total)} of downtime in 30 days.`;
+    note.textContent = `Largest cause: ${used.filter((part, i) => downs[i] > worst * .999).map(part => part.name).join(' and ')}.`;
+  }
+  const start = config.parts.map(part => ({...part, copies:1, needed:true}));
+  const reset = button('Reset', () => { now.forEach((part, i) => Object.assign(part, start[i])); update(); });
+  root.append(body, result, note, reset);
+  update();
+  return root;
+}
+
+// Boxes and labeled arrows on a grid. Every view is plain data from the lesson.
+const boxKinds = {person:'Person', ours:'The system we build', part:'Part of our system', store:'Stores data', outside:'Belongs to someone else', plain:''};
+function wrap(text, width) {
+  const lines = [''];
+  for (const word of text.split(' ')) {
+    if (lines.at(-1) && (lines.at(-1) + ' ' + word).length > width) lines.push(word);
+    else lines[lines.length - 1] += (lines.at(-1) ? ' ' : '') + word;
+  }
+  return lines;
+}
+function diagram(config) {
+  const root = frame(config), id = 'diagram' + (++serial), bar = el('div', null, 'tracebar'), pick = el('select'), label = el('label', 'Diagram');
+  label.htmlFor = pick.id = id;
+  pick.append(...config.views.map((x, i) => { const o = el('option', x.name); o.value = i; return o; }));
+  bar.append(label, pick);
+  const title = el('h4'), scroller = el('div', null, 'diagramscroll'), key = el('p', null, 'small diagramkey'), note = el('div');
+  scroller.tabIndex = 0;
+  scroller.setAttribute('role', 'region');
+  scroller.setAttribute('aria-label', 'Diagram. Scroll sideways if it does not fit.');
+  root.append(bar, title, scroller, key, note);
+  const W = 182, H = 104, DX = 274, DY = 174;
+  function show() {
+    const view = config.views[pick.value || 0], at = new Map(view.boxes.map(box => [box.id, box]));
+    const center = box => [14 + W / 2 + box.col * DX, 8 + H / 2 + box.row * DY];
+    const width = 28 + W + DX * Math.max(...view.boxes.map(b => b.col)), height = 16 + H + DY * Math.max(...view.boxes.map(b => b.row));
+    const plot = svg('svg', {viewBox:`0 0 ${width} ${height}`, class:'diagram', role:'img'});
+    plot.style.minWidth = Math.round(width * .8) + 'px';
+    plot.style.maxWidth = width + 'px';
+    plot.setAttribute('aria-label', (view.title || view.name) + '. ' + view.boxes.map(b => b.name + (b.does ? ': ' + b.does : '')).join('. ') + '. ' +
+      view.lines.map(l => `${at.get(l.from).name} to ${at.get(l.to).name}${l.label ? ': ' + l.label : ''}`).join('. '));
+    const defs = svg('defs'), arrow = svg('marker', {id:id + 'arrow', viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:8, markerHeight:8, orient:'auto'});
+    arrow.append(svg('path', {d:'M0 0 10 5 0 10z', class:'arrowhead'}));
+    defs.append(arrow);
+    plot.append(defs);
+    const texts = [];
+    for (const line of view.lines) {
+      const [ax, ay] = center(at.get(line.from)), [bx, by] = center(at.get(line.to)), dx = bx - ax, dy = by - ay;
+      // Cut the line where it meets each box.
+      const cut = Math.min(Math.abs(W / 2 / (dx || 1e-9)), Math.abs(H / 2 / (dy || 1e-9)));
+      const x1 = ax + dx * cut, y1 = ay + dy * cut, x2 = bx - dx * cut, y2 = by - dy * cut;
+      plot.append(svg('line', {x1, y1, x2, y2, class:'arrow', ...(line.label || view.arrows ? {'marker-end':`url(#${id}arrow)`} : {})}));
+      if (line.label) {
+        const words = wrap(line.label, dy ? 22 : 14), text = svg('text', {class:'linelabel', 'text-anchor':'middle'});
+        words.forEach((part, i) => text.append(svg('tspan', {x:(x1 + x2) / 2, y:(y1 + y2) / 2 + (dy ? 4 - (words.length - 1) * 7 : 8 - words.length * 14) + i * 14}, part)));
+        texts.push(text);
+      }
+    }
+    for (const box of view.boxes) {
+      const [x, y] = center(box), group = svg('g', {class:'box ' + box.kind});
+      group.append(svg('rect', {x:x - W / 2, y:y - H / 2, width:W, height:H, rx:box.kind === 'person' ? 26 : 7}));
+      const does = box.does ? wrap(box.does, 27) : [], lines = [[box.name, 'boxname'], ...(box.type ? [[box.type, 'boxtype']] : []), ...does.map(x => [x, 'boxdoes'])];
+      lines.forEach(([text, style], i) => group.append(svg('text', {x, y:y + 5 + (i - (lines.length - 1) / 2) * 17, class:style, 'text-anchor':'middle'}, text)));
+      plot.append(group);
+    }
+    plot.append(...texts);
+    title.textContent = view.title || '';
+    title.hidden = !view.title;
+    scroller.replaceChildren(plot);
+    const kinds = [...new Set(view.boxes.map(b => b.kind))].filter(kind => boxKinds[kind]);
+    key.replaceChildren(...kinds.map(kind => { const item = el('span'); item.append(el('i', null, 'swatch ' + kind), boxKinds[kind]); return item; }));
+    rich(note, view.note);
+  }
+  pick.onchange = show;
+  show();
+  return root;
+}
+const lab = config => ({trace, estimate, load, chain, diagram})[config.kind](config);
 
 function number(text) {
   const value = text.trim().replace(/[−–]/g, '-').replace(/%$/, '').replace(/(\d)[ ,](?=\d{3}\b)/g, '$1').replace(',', '.');

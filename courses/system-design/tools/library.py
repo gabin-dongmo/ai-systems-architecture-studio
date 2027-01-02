@@ -267,6 +267,37 @@ LAB_NUMBERS = {
 }
 
 
+CHAIN_PERCENT = (99, 99.5, 99.9, 99.95, 99.99)
+BOX_KINDS = ("person", "ours", "part", "store", "outside", "plain")
+
+
+def diagram_view(view: Any) -> bool:
+    """Boxes on a grid, with lines between them."""
+    if not (
+        words(view, "name", "note")
+        and isinstance(view.get("boxes"), list)
+        and bool(view["boxes"])
+        and isinstance(view.get("lines"), list)
+    ):
+        return False
+    for box in view["boxes"]:
+        if not (
+            words(box, "id", "name")
+            and box.get("kind") in BOX_KINDS
+            and numbers([box.get("col"), box.get("row")], 2)
+            and min(box["col"], box["row"]) >= 0
+        ):
+            return False
+    ids = [box["id"] for box in view["boxes"]]
+    return len(ids) == len(set(ids)) and all(
+        words(line, "from", "to")
+        and line["from"] in ids
+        and line["to"] in ids
+        and line["from"] != line["to"]
+        for line in view["lines"]
+    )
+
+
 def trace_event(event: Any) -> bool:
     """One step of a request, with an optional prediction before it."""
     if not words(event, "title") or event.get("who") not in ("user", "edge", "app", "data"):
@@ -295,8 +326,8 @@ def exercises(meta: Record, row: Record, sections: int) -> None:
             words(item, "title", "prompt")
             and type(item.get("section")) is int
             and 1 <= item["section"] <= sections
-            and item.get("kind") in ("trace", *LAB_NUMBERS),
-            "Give each lab a section number, title, prompt and kind (trace, estimate or load).",
+            and item.get("kind") in ("trace", "chain", "diagram", *LAB_NUMBERS),
+            "Give each lab a section number, title, prompt and kind (trace, estimate, load, chain or diagram).",
         )
         if item["kind"] == "trace":
             runs = item.get("scenarios")
@@ -311,6 +342,25 @@ def exercises(meta: Record, row: Record, sections: int) -> None:
                     for run in runs
                 ),
                 "Give each trace scenario a name and events. Check who, title, body, ms and ask.",
+            )
+        elif item["kind"] == "chain":
+            parts = item.get("parts")
+            ensure(
+                isinstance(parts, list)
+                and bool(parts)
+                and all(
+                    words(part, "name") and part.get("percent") in CHAIN_PERCENT
+                    for part in parts
+                ),
+                f"Give each part a name and a percent from {CHAIN_PERCENT}.",
+            )
+        elif item["kind"] == "diagram":
+            views = item.get("views")
+            ensure(
+                isinstance(views, list)
+                and bool(views)
+                and all(diagram_view(x) for x in views),
+                "Give each diagram view a name, note, boxes and lines. Check box kinds and line ends.",
             )
         else:
             ensure(

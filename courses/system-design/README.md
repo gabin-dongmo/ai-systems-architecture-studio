@@ -2,7 +2,7 @@
 
 A hands-on course that takes a developer from first estimates to designing cloud systems as an architect. Open [index.html](index.html) in a browser. Keep the folders together. The lessons work offline.
 
-**Ready now:** 1.1 From a request to numbers and a first design, and 1.2 Why systems slow down before they are full. The full path has 40 lessons in nine parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
+**Ready now:** all of Part 1, lessons 1.1 to 1.4. The full path has 40 lessons in nine parts. Open **Course map** in the player, or read [content/views.json](content/views.json), to see all of them with a checkpoint for each part.
 
 | Part | Subject |
 | --- | --- |
@@ -24,6 +24,8 @@ You need Node.js 20 or newer. The labs for Part 1 are free and need no cloud acc
 node labs/1.1/check.mjs
 node labs/1.2/run.mjs 300
 node labs/1.2/check.mjs
+node labs/1.3/run.mjs
+node labs/1.4/check.mjs
 ```
 
 ## Add the next lesson

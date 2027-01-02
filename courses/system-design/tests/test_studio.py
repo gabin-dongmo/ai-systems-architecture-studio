@@ -180,6 +180,13 @@ class StudioCommands(unittest.TestCase):
             "kind": "estimate",
             **dict(visits=1000, requests=5, peak=3, size=100, capacity=200),
         }
+        chain = {**intro, "kind": "chain", "parts": [{"name": "Database", "percent": 99.5}]}
+        boxes = [
+            {"id": "a", "name": "A", "kind": "person", "col": 0, "row": 0},
+            {"id": "b", "name": "B", "kind": "ours", "col": 1, "row": 0},
+        ]
+        view = {"name": "N", "note": "Why.", "boxes": boxes, "lines": [{"from": "a", "to": "b"}]}
+        diagram = {**intro, "kind": "diagram", "views": [view]}
         problem = {
             "kind": "Calculate",
             "prompt": "Add.",
@@ -187,7 +194,7 @@ class StudioCommands(unittest.TestCase):
             "check": {"labels": ["Sum"], "values": [1], "tolerance": 0.5},
         }
         source.write_text(
-            json.dumps({**original, "labs": [trace, load, estimate], "problems": [problem]}),
+            json.dumps({**original, "labs": [trace, load, estimate, chain, diagram], "problems": [problem]}),
             encoding="utf-8",
         )
         self.command("build")
@@ -205,6 +212,9 @@ class StudioCommands(unittest.TestCase):
             {"labs": [{**load, "rate": None}]},
             {"labs": [{**load, "workers": 0}]},
             {"labs": [{**estimate, "visits": "many"}]},
+            {"labs": [{**chain, "parts": [{"name": "Database", "percent": 12}]}]},
+            {"labs": [{**diagram, "views": [{**view, "lines": [{"from": "a", "to": "x"}]}]}]},
+            {"labs": [{**diagram, "views": [{**view, "boxes": [boxes[0], boxes[0]]}]}]},
             {"problems": [{**problem, "solution": ""}]},
             {"problems": [{**problem, "check": {"labels": ["Sum"], "values": []}}]},
         ):
@@ -221,10 +231,18 @@ class StudioCommands(unittest.TestCase):
                 [node, *args], cwd=self.path, capture_output=True, text=True, timeout=60
             )
 
-        for lesson in ("1.1", "1.2"):
+        for lesson in ("1.1", "1.2", "1.3", "1.4"):
             check = f"labs/{lesson}/check.mjs"
             self.assertIn("to go", run(check).stdout)
             self.assertEqual(run(check, "solution").returncode, 0)
+
+        # Health checks: fewer failures when one server dies, and none when all look ill.
+        def failed(*args: str) -> int:
+            output = run("labs/1.3/run.mjs", *args).stdout
+            return int(re.search(r"Failed +(\d+)", output)[1])
+
+        self.assertLess(failed("solution") * 2, failed("targets"))
+        self.assertIn("flowchart", run("labs/1.4/draw.mjs", "solution").stdout)
 
         # Overload: a limited queue keeps serving, an endless one does not.
         def served(pool: str) -> int:
